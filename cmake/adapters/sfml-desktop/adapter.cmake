@@ -23,7 +23,11 @@ set(_sfml_adapter_dir "${CMAKE_CURRENT_LIST_DIR}")
 # Dependencies
 # ##############################################################################
 
-include(deps/base/freetype)
+if(NOT TARGET Freetype::Freetype)
+  message(
+    FATAL_ERROR "SFML adapter requires Freetype::Freetype target to be defined"
+  )
+endif()
 
 # TODO: sfml-audio additionally needs OpenAL, Ogg, Vorbis and FLAC. Each goes
 # through the same sfml_find_package() path as freetype below and so needs the

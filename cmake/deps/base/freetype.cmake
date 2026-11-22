@@ -3,7 +3,7 @@ include(DeclareNativeDependency)
 # ##############################################################################
 # Freetype
 #
-# Targets that must be defined:
+# Targets exposed by this dependency:
 #   Freetype::Freetype
 # ##############################################################################
 
