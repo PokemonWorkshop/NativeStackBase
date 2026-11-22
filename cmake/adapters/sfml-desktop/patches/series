@@ -1,0 +1,6 @@
+# Patch series for SFML on desktop, applied in the order listed here.
+# Each entry is documented in README.md; keep the two in step.
+
+# Guard SFML's build-tree export behind SFML_SKIP_BUILD_TREE_EXPORT, so that an
+# in-tree dependency does not have to be added to SFML's own export set.
+skip-build-tree-export.patch

@@ -1,5 +1,12 @@
 include(DeclareNativeDependency)
 
+# ##############################################################################
+# Freetype
+#
+# Targets that must be defined:
+#   Freetype::Freetype
+# ##############################################################################
+
 if(ANDROID)
   message(FATAL_ERROR "TODO")
 elseif(WIN32)
