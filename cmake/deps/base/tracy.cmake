@@ -12,7 +12,7 @@ if(SWITCH)
   # Custom tracy fork
   declare_default_native_dependency(
     tracy
-    MODE git_url
+    MODE git
     GIT_URL https://github.com/cybervisi0n/tracy.git
     GIT_TAG 796d12e3a0f35ba37272633026a496438028db1e # v0.13.1
     OPTIONS TRACY_ON_DEMAND=ON
@@ -36,7 +36,7 @@ else()
   # TODO: should TRACY_STATIC be set for ANDROID as well ?
   declare_default_native_dependency(
     tracy
-    MODE git_url
+    MODE git
     GIT_URL https://github.com/wolfpld/tracy.git
     GIT_TAG 05cceee0df3b8d7c6fa87e9638af311dbabc63cb # v0.13.1
     OPTIONS TRACY_ON_DEMAND=ON TRACY_DELAYED_INIT=ON TRACY_MANUAL_LIFETIME=ON
