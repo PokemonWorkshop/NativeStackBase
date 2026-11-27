@@ -4,6 +4,10 @@ project(NativeStackBase)
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake
      ${CMAKE_CURRENT_LIST_DIR}/cmake/helpers
 )
+set(_NATIVE_STACK_BASE_DIR
+    ${CMAKE_CURRENT_LIST_DIR}
+    CACHE PATH "Native Stack Base Directory"
+)
 
 # ##############################################################################
 # find_package modules for each platform

@@ -26,7 +26,7 @@ elseif(WIN32 OR LINUX)
   declare_default_native_dependency(
     SFML
     MODE cmake_adapter
-    SCRIPT ${PROJECT_SOURCE_DIR}/cmake/adapters/sfml-desktop/adapter.cmake
+    SCRIPT ${_NATIVE_STACK_BASE_DIR}/cmake/adapters/sfml-desktop/adapter.cmake
   )
 elseif(APPLE)
   message(FATAL_ERROR "TODO")
