@@ -6,6 +6,13 @@ list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake
 )
 
 # ##############################################################################
+# find_package modules for each platform
+# ##############################################################################
+if(SWITCH)
+  list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake/modules/switch)
+endif()
+
+# ##############################################################################
 # Define helpers
 # ##############################################################################
 include(DeclareNativeDependency)
