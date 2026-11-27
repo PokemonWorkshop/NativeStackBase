@@ -1,6 +1,13 @@
 include_guard(GLOBAL)
 include(DeclareNativeDependency)
 
+# ##############################################################################
+# Harfbuzz
+#
+# Targets exposed by this dependency:
+#   harfbuzz::harfbuzz
+# ##############################################################################
+
 if(ANDROID)
   message(FATAL_ERROR "TODO")
 elseif(WIN32)
