@@ -507,7 +507,7 @@ macro(_nd_apply_options dep_name)
                                   "${_ARG_OPTION_VAL_${_option_key}}"
     )
       message(
-        WARNING
+        AUTHOR_WARNING
           "Native dependency '${dep_name}': '${_option_key}' was already set to "
           "'${${_option_key}}' outside of OPTIONS (a consumer's CMakeLists, or -D on "
           "the command line). The declared value "
