@@ -83,6 +83,8 @@ include(FetchContent)
 # configuration, OPTIONS included.
 #
 function(declare_default_native_dependency dep_name)
+  cmake_policy(PUSH)
+  cmake_policy(SET CMP0135 NEW)
   _parse_declare_native_dependency_args(declare_default_native_dependency)
 
   # Conflict check against a previous declaration
@@ -148,9 +150,12 @@ function(declare_default_native_dependency dep_name)
       STATUS "Found override declaration for ${dep_name} - skipping default"
     )
   endif()
+  cmake_policy(POP)
 endfunction()
 
 function(declare_override_native_dependency dep_name)
+  cmake_policy(PUSH)
+  cmake_policy(SET CMP0135 NEW)
   _parse_declare_native_dependency_args(declare_override_native_dependency)
 
   # An override only has an effect if it is declared before the default it
@@ -229,7 +234,7 @@ function(declare_override_native_dependency dep_name)
         "(expected sysroot, source_url, git, bin_url or cmake_adapter)"
     )
   endif()
-
+  cmake_policy(POP)
 endfunction()
 
 # nd_get_dependency_mode()
@@ -287,7 +292,6 @@ endfunction()
 
 # Download the source code of a library from a bin_url
 function(_declare_nd_source_url dep_name url hash)
-  set(CMAKE_POLICY_DEFAULT_CMP0135 NEW)
   _nd_apply_options(${dep_name})
   FetchContent_Declare(
     ${dep_name}
@@ -313,7 +317,6 @@ endfunction()
 
 # Download the compiled code of a library from a bin_url
 function(_declare_nd_bin_url dep_name url hash)
-  set(CMAKE_POLICY_DEFAULT_CMP0135 NEW)
   # Download the tar ball, checks its hash and extract it
   FetchContent_Declare(
     ${dep_name}_bin
