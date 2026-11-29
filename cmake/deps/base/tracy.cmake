@@ -5,7 +5,7 @@ include(DeclareNativeDependency)
 # ##############################################################################
 # Tracy
 #
-# Reads the `NSB_TRACY_ENABLE` variable to enable/disable the profiling
+# Reads the `TRACY_ENABLE` variable to enable/disable the profiling
 #
 # Targets exposed by this dependency:
 #   TracyClient
@@ -17,7 +17,7 @@ if(SWITCH)
     MODE git
     GIT_URL https://github.com/cybervisi0n/tracy.git
     GIT_TAG 796d12e3a0f35ba37272633026a496438028db1e # v0.13.1
-    OPTIONS TRACY_ENABLE=${NSB_TRACY_ENABLE}
+    OPTIONS TRACY_ENABLE=${TRACY_ENABLE}
             # Lifetime management
             TRACY_ON_DEMAND=ON
             TRACY_DELAYED_INIT=ON
@@ -43,7 +43,7 @@ else()
     MODE git
     GIT_URL https://github.com/wolfpld/tracy.git
     GIT_TAG 05cceee0df3b8d7c6fa87e9638af311dbabc63cb # v0.13.1
-    OPTIONS TRACY_ENABLE=${NSB_TRACY_ENABLE} TRACY_ON_DEMAND=ON
+    OPTIONS TRACY_ENABLE=${TRACY_ENABLE} TRACY_ON_DEMAND=ON
             TRACY_DELAYED_INIT=ON TRACY_MANUAL_LIFETIME=ON
   )
 endif()
