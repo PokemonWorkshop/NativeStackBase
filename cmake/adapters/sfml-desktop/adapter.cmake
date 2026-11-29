@@ -147,6 +147,7 @@ FetchContent_Declare(
   URL https://github.com/SFML/SFML/archive/refs/tags/2.6.2.tar.gz
   URL_HASH
     SHA256=15ff4d608a018f287c6a885db0a2da86ea389e516d2323629e4d4407a7ce047f
+  DOWNLOAD_EXTRACT_TIMESTAMP FALSE
   PATCH_COMMAND ${_sfml_patch_command}
 )
 FetchContent_MakeAvailable(SFML)

@@ -83,8 +83,6 @@ include(FetchContent)
 # configuration, OPTIONS included.
 #
 function(declare_default_native_dependency dep_name)
-  cmake_policy(PUSH)
-  cmake_policy(SET CMP0135 NEW)
   _parse_declare_native_dependency_args(declare_default_native_dependency)
 
   # Conflict check against a previous declaration
@@ -150,12 +148,9 @@ function(declare_default_native_dependency dep_name)
       STATUS "Found override declaration for ${dep_name} - skipping default"
     )
   endif()
-  cmake_policy(POP)
 endfunction()
 
 function(declare_override_native_dependency dep_name)
-  cmake_policy(PUSH)
-  cmake_policy(SET CMP0135 NEW)
   _parse_declare_native_dependency_args(declare_override_native_dependency)
 
   # An override only has an effect if it is declared before the default it
@@ -234,7 +229,6 @@ function(declare_override_native_dependency dep_name)
         "(expected sysroot, source_url, git, bin_url or cmake_adapter)"
     )
   endif()
-  cmake_policy(POP)
 endfunction()
 
 # nd_get_dependency_mode()
@@ -290,14 +284,14 @@ function(_declare_nd_sysroot dep_name)
   find_package(${dep_name} REQUIRED GLOBAL)
 endfunction()
 
-# Download the source code of a library from a bin_url
+# Download the source code of a library from an url
 function(_declare_nd_source_url dep_name url hash)
   _nd_apply_options(${dep_name})
   FetchContent_Declare(
     ${dep_name}
     URL ${url}
     URL_HASH ${hash}
-    OVERRIDE_FIND_PACKAGE
+    DOWNLOAD_EXTRACT_TIMESTAMP FALSE OVERRIDE_FIND_PACKAGE
   )
   FetchContent_MakeAvailable(${dep_name})
 endfunction()
@@ -322,6 +316,7 @@ function(_declare_nd_bin_url dep_name url hash)
     ${dep_name}_bin
     URL ${url}
     URL_HASH ${hash}
+    DOWNLOAD_EXTRACT_TIMESTAMP FALSE
   )
   FetchContent_MakeAvailable(${dep_name}_bin)
   # FetchContent reports its directories under the lowercased name, whatever
