@@ -509,9 +509,7 @@ macro(_nd_apply_options dep_name)
           "Native dependency '${dep_name}': '${_option_key}' was already set to "
           "'${${_option_key}}' outside of OPTIONS (a consumer's CMakeLists, or -D on "
           "the command line). The declared value "
-          "'${_ARG_OPTION_VAL_${_option_key}}' takes precedence. Change it with "
-          "declare_override_native_dependency(${dep_name} ... OPTIONS ...), "
-          "which overrides the declaration itself."
+          "'${_ARG_OPTION_VAL_${_option_key}}' takes precedence."
       )
     endif()
     set(${_option_key} "${_ARG_OPTION_VAL_${_option_key}}")
