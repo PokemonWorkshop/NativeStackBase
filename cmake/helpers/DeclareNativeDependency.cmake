@@ -287,6 +287,7 @@ endfunction()
 
 # Download the source code of a library from a bin_url
 function(_declare_nd_source_url dep_name url hash)
+  set(CMAKE_POLICY_DEFAULT_CMP0135 NEW)
   _nd_apply_options(${dep_name})
   FetchContent_Declare(
     ${dep_name}
@@ -312,6 +313,7 @@ endfunction()
 
 # Download the compiled code of a library from a bin_url
 function(_declare_nd_bin_url dep_name url hash)
+  set(CMAKE_POLICY_DEFAULT_CMP0135 NEW)
   # Download the tar ball, checks its hash and extract it
   FetchContent_Declare(
     ${dep_name}_bin
