@@ -116,6 +116,28 @@ nd_add_case(
 nd_add_case(sysroot-targets-can-be-aliased PASS "ALIAS ACCEPTED")
 
 # ##############################################################################
+# Patch series
+#
+# nd_patch_series_command() validates the series while configuring; the script it
+# returns applies it when the dependency is populated. Both halves fail loudly,
+# which is the whole point: a patch step that reports success without patching
+# anything is indistinguishable from one that worked.
+# ##############################################################################
+
+nd_add_case(
+  patch-series-rejects-missing-series EXPECT_ERROR PASS "no series file at"
+)
+nd_add_case(
+  patch-series-rejects-empty-series EXPECT_ERROR PASS "lists no patches"
+)
+nd_add_case(
+  patch-series-rejects-missing-patch EXPECT_ERROR PASS "which does not exist"
+)
+nd_add_case(patch-series-applies-in-order PASS "PATCH SERIES APPLIED")
+nd_add_case(patch-series-reports-apply-failure PASS "FAILURE REPORTED")
+nd_add_case(patch-series-rejects-fuzzy-context PASS "FUZZ REJECTED")
+
+# ##############################################################################
 # OPTIONS - behaviour
 # ##############################################################################
 
