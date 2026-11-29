@@ -13,7 +13,7 @@
 #      sets those variables for a dependency that was built in-tree, so they have
 #      to be supplied here.
 #   2. It exports its build tree unconditionally, which an in-tree dependency
-#      cannot satisfy. See patches/README.md.
+#      cannot satisfy. See patches/series.
 #
 # ##############################################################################
 
@@ -107,29 +107,11 @@ endif()
 # SFML
 # ##############################################################################
 
-set(_sfml_patches_dir "${_sfml_adapter_dir}/patches")
-
-# One `git apply` per entry in the series, chained as ExternalProject continues a
-# multi-command step. FetchContent only runs the patch step when it populates the
-# source, so editing a patch has no effect until _deps/sfml-src is removed or
-# cmake is re-run with --fresh.
-find_package(Git REQUIRED)
-set(_sfml_patch_command "")
-file(STRINGS "${_sfml_patches_dir}/series" _sfml_series REGEX "^[^#]")
-foreach(_patch IN LISTS _sfml_series)
-  if(NOT EXISTS "${_sfml_patches_dir}/${_patch}")
-    message(
-      FATAL_ERROR
-        "sfml-desktop adapter: patches/series lists '${_patch}', which does not exist"
-    )
-  endif()
-  if(_sfml_patch_command)
-    list(APPEND _sfml_patch_command COMMAND)
-  endif()
-  list(APPEND _sfml_patch_command "${GIT_EXECUTABLE}" apply --ignore-whitespace
-       "${_sfml_patches_dir}/${_patch}"
-  )
-endforeach()
+# FetchContent only runs the patch step when it populates the source, so editing
+# a patch has no effect until _deps/sfml-src is removed or cmake is re-run with
+# --fresh.
+include(PatchSeries)
+nd_patch_series_command("${_sfml_adapter_dir}/patches" _sfml_patch_command)
 
 # Relies on the patch above.
 set(SFML_SKIP_BUILD_TREE_EXPORT ON)
