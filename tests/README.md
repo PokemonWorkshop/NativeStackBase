@@ -22,9 +22,13 @@ printed, and on whether it failed.
 
 ```
 tests/
-  CMakeLists.txt            registers the cases, packs the fixture
+  CMakeLists.txt            registers the cases, packs the fixtures
   harness/CMakeLists.txt    the project every case is configured as
   fixtures/demodep/         the fake dependency, packed into an archive
+  fixtures/binpkg/          a fake prebuilt package, with its config in cmake/
+  fixtures/sysrootpkg/      a fake installed package, config at its root
+  fixtures/scopes/          one declarer per mode, plus a sibling directory,
+                            for the target-visibility cases
   cases/<name>.cmake        one case: just the declarations under test
 ```
 
@@ -34,8 +38,11 @@ and can use these variables:
 
 | Variable | Meaning |
 | --- | --- |
-| `ND_DEP_ARCHIVE` | path to the packed fixture, for `SOURCE_URL`/`BIN_URL` |
+| `ND_DEP_ARCHIVE` | `demodep` packed, for `SOURCE_URL`/`BIN_URL` |
 | `ND_DEP_HASH` | its `SHA256=...`, for `SOURCE_HASH`/`BIN_HASH` |
+| `ND_BIN_ARCHIVE` | `binpkg` packed, for `BIN_URL` |
+| `ND_BIN_HASH` | its `SHA256=...`, for `BIN_HASH` |
+| `ND_FIXTURES_DIR` | `fixtures/`, for the fixtures used unpacked |
 | `ND_CASE` | the case file's own path |
 | `ND_HELPERS_DIR` | `cmake/helpers/` |
 
@@ -45,6 +52,10 @@ and can use these variables:
 `.tar.gz` at configure time by `file(SHA256)` + `cmake -E tar`. Packing it rather
 than committing it keeps the repository text-only and still gives `source_url`
 mode a real archive and a real hash to verify.
+
+`fixtures/binpkg/` is packed the same way for `bin_url`, and `bin_path` consumes
+that same directory **unpacked**, through `ND_FIXTURES_DIR` — it is the one mode
+that wants a tree on disk rather than an archive.
 
 It declares `cmake_minimum_required(VERSION 3.10)` **on purpose**. Anything below
 3.13 without the `...<max>` range form leaves CMP0077 at `OLD`, so `option()`

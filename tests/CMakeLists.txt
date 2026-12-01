@@ -109,9 +109,17 @@ endfunction()
 nd_add_case(source-url-targets-are-global PASS "SCOPE sibling: VISIBLE")
 nd_add_case(sysroot-targets-are-global PASS "SCOPE sibling: VISIBLE")
 nd_add_case(bin-url-targets-are-global PASS "SCOPE sibling: VISIBLE")
+nd_add_case(bin-path-targets-are-global PASS "SCOPE sibling: VISIBLE")
 nd_add_case(
   bin-url-ignores-system-package EXPECT_ERROR PASS
   "Could not find a package configuration file"
+)
+nd_add_case(
+  bin-path-ignores-system-package EXPECT_ERROR PASS
+  "Could not find a package configuration file"
+)
+nd_add_case(
+  bin-path-ignores-find-root-path PASS "ROOT PATH: HOST PATH HONOURED"
 )
 nd_add_case(sysroot-targets-can-be-aliased PASS "ALIAS ACCEPTED")
 
@@ -196,11 +204,25 @@ nd_add_case(
   options-forbidden-in-bin-url EXPECT_ERROR PASS "is not allowed in MODE"
 )
 nd_add_case(
+  options-forbidden-in-bin-path EXPECT_ERROR PASS "is not allowed in MODE"
+)
+nd_add_case(
   options-forbidden-in-adapter EXPECT_ERROR PASS "is not allowed in MODE"
 )
 nd_add_case(mode-missing EXPECT_ERROR PASS "MODE is required")
 nd_add_case(mode-invalid EXPECT_ERROR PASS "invalid MODE")
 nd_add_case(
   source-url-rejects-git-tag EXPECT_ERROR PASS "is not allowed in MODE"
+)
+nd_add_case(
+  bin-url-rejects-bin-path EXPECT_ERROR PASS "BIN_PATH is not allowed in"
+)
+nd_add_case(bin-path-missing-path EXPECT_ERROR PASS "BIN_PATH is required")
+nd_add_case(
+  bin-path-rejects-relative-path EXPECT_ERROR PASS "must be an absolute path"
+)
+nd_add_case(
+  bin-path-rejects-missing-dir EXPECT_ERROR PASS
+  "does not name an existing directory"
 )
 nd_add_case(unknown-keyword EXPECT_ERROR PASS "unknown arguments")
