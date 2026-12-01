@@ -6,10 +6,11 @@ include(FetchContent)
 
 # declare_default_native_dependency()
 #
-# Declare a default version to use for a given native dependency. Supports four modes
+# Declare a default version to use for a given native dependency. Supports five modes
 #   "sysroot"           - Use the system/toolchain-installed version of the dependency through find_package.
 #   "source_url"/"git"  - Fetch the source code using FetchContent
 #   "bin_url"           - Download and extract the compiled dependency from a url containing a CMake config file
+#   "bin_path"          - Use an already compiled dependency from a local directory containing a CMake config file
 #   "cmake_adapter"     - Call a custom CMake script to expose targets to CMake
 #
 # It will set internal ENV variables to track the declared default native dependency. If another
@@ -46,6 +47,11 @@ include(FetchContent)
 # )
 # declare_default_native_dependency(
 #   <name>
+#   MODE bin_path
+#   BIN_PATH <absolute_path>
+# )
+# declare_default_native_dependency(
+#   <name>
 #   MODE sysroot
 # )
 # declare_default_native_dependency(
@@ -55,8 +61,8 @@ include(FetchContent)
 # )
 #
 # Named parameters:
-#   MODE                - Type of source, supports "sysroot", "source_url", "git", "bin_url", "cmake_adapter". Defines what
-#                         other parameters are required.
+#   MODE                - Type of source, supports "sysroot", "source_url", "git", "bin_url", "bin_path",
+#                         "cmake_adapter". Defines what other parameters are required.
 #
 #   MODE "git" parameters:
 #   GIT_URL             - The url of the git repo to fetch the source from. It must supports FetchContent.
@@ -74,6 +80,17 @@ include(FetchContent)
 #   BIN_URL         - The URL of the bin_url to download. It must contains a subdirectory named "cmake"
 #                          containing a valid CMake config file for find_package
 #   BIN_HASH        - The hash for verification (e.g., "MD5=...").
+#
+#   MODE "bin_path" parameters:
+#   BIN_PATH            - The absolute path to a directory holding the compiled library and a valid
+#                         CMake config package for find_package. Both an install prefix and a
+#                         bin_url-shaped tree (config under "cmake/") are accepted. No hash: the
+#                         directory is the caller's own, there is nothing to verify it against.
+#
+#                         It is a path on the host, in CMake form (forward slashes, and a drive
+#                         letter on Windows), and it stays a host path when cross compiling: the
+#                         sysroot is not prepended to it. An MSYS2 shell path such as /c/Users/...
+#                         is not one, and is rejected as a directory that does not exist.
 #
 #   MODE "cmake_adapter" parameters:
 #   SCRIPT              - The full path (not relative) to the adapter script to call
@@ -134,13 +151,15 @@ function(declare_default_native_dependency dep_name)
       _declare_nd_git(${dep_name} ${ARG_GIT_URL} ${ARG_GIT_TAG})
     elseif(ARG_MODE STREQUAL "bin_url")
       _declare_nd_bin_url(${dep_name} ${ARG_BIN_URL} ${ARG_BIN_HASH})
+    elseif(ARG_MODE STREQUAL "bin_path")
+      _declare_nd_bin_path(${dep_name} "${ARG_BIN_PATH}")
     elseif(ARG_MODE STREQUAL "cmake_adapter")
       _declare_nd_adapter(${dep_name} ${ARG_SCRIPT})
     else()
       message(
         FATAL_ERROR
           "declare_default_native_dependency(${dep_name}): invalid MODE '${ARG_MODE}' "
-          "(expected sysroot, source_url, git, bin_url or cmake_adapter)"
+          "(expected sysroot, source_url, git, bin_url, bin_path or cmake_adapter)"
       )
     endif()
   else()
@@ -220,13 +239,15 @@ function(declare_override_native_dependency dep_name)
     _declare_nd_git(${dep_name} ${ARG_GIT_URL} ${ARG_GIT_TAG})
   elseif(ARG_MODE STREQUAL "bin_url")
     _declare_nd_bin_url(${dep_name} ${ARG_BIN_URL} ${ARG_BIN_HASH})
+  elseif(ARG_MODE STREQUAL "bin_path")
+    _declare_nd_bin_path(${dep_name} "${ARG_BIN_PATH}")
   elseif(ARG_MODE STREQUAL "cmake_adapter")
     _declare_nd_adapter(${dep_name} ${ARG_SCRIPT})
   else()
     message(
       FATAL_ERROR
         "declare_override_native_dependency(${dep_name}): invalid MODE '${ARG_MODE}' "
-        "(expected sysroot, source_url, git, bin_url or cmake_adapter)"
+        "(expected sysroot, source_url, git, bin_url, bin_path or cmake_adapter)"
     )
   endif()
 endfunction()
@@ -324,16 +345,39 @@ function(_declare_nd_bin_url dep_name url hash)
   string(TOLOWER "${dep_name}" _lc_dep_name)
   FetchContent_GetProperties(${_lc_dep_name}_bin)
 
-  # try find_package on the bin_url
-  #
-  # NO_DEFAULT_PATH: keep the system packages out
-  # NO_CMAKE_FIND_ROOT_PATH: keep the sysroot out
-  # GLOBAL: make the found package available globally
+  _nd_find_prebuilt(${dep_name} "${${_lc_dep_name}_bin_SOURCE_DIR}")
+endfunction()
+
+# Use an already compiled library from a local directory
+function(_declare_nd_bin_path dep_name path)
+  # find_package would otherwise report a wrong path as the generic "could not
+  # find a package configuration file", which never mentions the path at all.
+  if(NOT IS_ABSOLUTE "${path}")
+    message(FATAL_ERROR "BIN_PATH must be an absolute path, got '${path}'")
+  endif()
+  if(NOT IS_DIRECTORY "${path}")
+    message(
+      FATAL_ERROR "BIN_PATH does not name an existing directory: '${path}'"
+    )
+  endif()
+
+  _nd_find_prebuilt(${dep_name} "${path}")
+endfunction()
+
+# Find the config package of a dependency that is already compiled, under <prefix>.
+#
+# NO_DEFAULT_PATH: keep the system packages out
+# NO_CMAKE_FIND_ROOT_PATH: keep the sysroot out
+# GLOBAL: make the found package available globally
+#
+# <prefix> is the root of the prebuilt tree (containing /lib, /include, etc.) not the
+# directory holding the config file (not /lib/cmake)
+function(_nd_find_prebuilt dep_name prefix)
   find_package(
     ${dep_name}
     REQUIRED
     PATHS
-    ${${_lc_dep_name}_bin_SOURCE_DIR}
+    "${prefix}"
     NO_DEFAULT_PATH
     NO_CMAKE_FIND_ROOT_PATH
     GLOBAL
@@ -371,6 +415,7 @@ macro(_parse_declare_native_dependency_args function_name)
       GIT_TAG
       BIN_URL
       BIN_HASH
+      BIN_PATH
       SCRIPT
   )
   set(_multi_value OPTIONS)
@@ -408,25 +453,47 @@ macro(_parse_declare_native_dependency_args function_name)
         GIT_TAG
         BIN_URL
         BIN_HASH
+        BIN_PATH
         SCRIPT
         OPTIONS
     )
   elseif(ARG_MODE STREQUAL "source_url")
     set(_required SOURCE_URL SOURCE_HASH)
-    set(_forbidden BIN_URL BIN_HASH SCRIPT GIT_URL GIT_TAG)
+    set(_forbidden BIN_URL BIN_HASH BIN_PATH SCRIPT GIT_URL GIT_TAG)
   elseif(ARG_MODE STREQUAL "bin_url")
     set(_required BIN_URL BIN_HASH)
-    set(_forbidden SOURCE_URL SOURCE_HASH SCRIPT GIT_URL GIT_TAG OPTIONS)
+    set(_forbidden
+        SOURCE_URL
+        SOURCE_HASH
+        BIN_PATH
+        SCRIPT
+        GIT_URL
+        GIT_TAG
+        OPTIONS
+    )
+  elseif(ARG_MODE STREQUAL "bin_path")
+    set(_required BIN_PATH)
+    set(_forbidden
+        SOURCE_URL
+        SOURCE_HASH
+        BIN_URL
+        BIN_HASH
+        SCRIPT
+        GIT_URL
+        GIT_TAG
+        OPTIONS
+    )
   elseif(ARG_MODE STREQUAL "git")
     set(_required GIT_URL GIT_TAG)
-    set(_forbidden SOURCE_URL SOURCE_HASH BIN_URL BIN_HASH SCRIPT)
+    set(_forbidden SOURCE_URL SOURCE_HASH BIN_URL BIN_HASH BIN_PATH SCRIPT)
   elseif(ARG_MODE STREQUAL "cmake_adapter")
     set(_required SCRIPT)
-    set(_forbidden SOURCE_URL SOURCE_HASH BIN_URL BIN_HASH OPTIONS)
+    set(_forbidden SOURCE_URL SOURCE_HASH BIN_URL BIN_HASH BIN_PATH OPTIONS)
   else()
     message(
-      FATAL_ERROR "${function_name}(${dep_name}): invalid MODE '${ARG_MODE}' "
-                  "(expected sysroot, source_url, git, bin_url, cmake_adapter)"
+      FATAL_ERROR
+        "${function_name}(${dep_name}): invalid MODE '${ARG_MODE}' "
+        "(expected sysroot, source_url, git, bin_url, bin_path, cmake_adapter)"
     )
   endif()
 

@@ -43,8 +43,8 @@ endif()
 # How SFML is told about freetype depends on how freetype was provided, so the
 # effective mode decides rather than the platform (an override can change it).
 #
-#   sysroot / bin_url - freetype came installed. SFML's own
-#                       cmake/Modules/FindFreetype.cmake finds it the way it
+#   sysroot / bin_url - freetype came already compiled. SFML's own
+#   / bin_path          cmake/Modules/FindFreetype.cmake finds it the way it
 #                       always has, and FREETYPE_LIBRARY ends up holding a file
 #                       path. Nothing to do.
 #

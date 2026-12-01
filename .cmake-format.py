@@ -42,6 +42,7 @@ with section("parse"):
             "GIT_TAG": 1,
             "BIN_URL": 1,
             "BIN_HASH": 1,
+            "BIN_PATH": 1,
             "SCRIPT": 1,
             "OPTIONS": "*",
         },
