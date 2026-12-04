@@ -54,5 +54,14 @@ If a single patch fails to apply, the build will stop immediately, ensuring that
 > [!NOTE]
 > If required, for development purposes, we could add a strictness relaxation option to allow fuzzier patch application.
 
+## Redirecting `find_package`
+For your adapter, you might need to redirect `find_package` and its variable. This framework provides two helpers
+ - `nd_redirect_find_package`: Force the redirection of `find_package` for a given dependency, making sure it always
+ resolve. However it does not define actually anything. If a dependency is provided by `declare_default_native_dependency`,
+ the redirection is already taken care of.
+ - `nd_redirect_find_package_legacy`: Make sure a `find_package` redirection also populates the legacy `<DEP>_LIBRARY` and 
+ `<DEP>_INCLUDE_DIRS` variables, which some old projects still rely on. If a dependency is provided by `declare_default_native_dependency`,
+ then the call to `nd_redirect_find_package_legacy` should be done in its dependency module and not in the consuming adapter.
+
 ## Adapters contract
 An adapter's job is to expose the necessarry CMake targets, make sure to always check the exact required name of targets as expected by the consuming project.

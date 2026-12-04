@@ -23,84 +23,33 @@ set(_sfml_adapter_dir "${CMAKE_CURRENT_LIST_DIR}")
 # Dependencies
 # ##############################################################################
 
+# TODO: sfml-audio additionally needs OpenAL, Ogg, Vorbis and FLAC, none of which is
+# declared under cmake/deps/base yet, so configuring with SFML_BUILD_AUDIO=ON fails when
+# SFML looks for them. What each needs *here* once declared, which is less than it looks:
+#
+#   OpenAL - nothing. Vanilla 2.6.2 takes it as the OpenAL::OpenAL target
+#            (Audio/CMakeLists.txt:71 and :85), not through sfml_find_package(). Note the
+#            SFML-opengl-es2 fork does route it through the legacy path, so a shared
+#            declaration has to satisfy both.
+#   Vorbis - nothing. It reads VORBIS_INCLUDE_DIRS / VORBIS_LIBRARIES (:72), which are the
+#            documented result names nd_redirect_find_package_legacy() publishes. Ogg folds
+#            into VORBIS_LIBRARIES, which is why that declaration's TARGETS list has to
+#            state the static link order.
+#   FLAC   - two bindings, FLAC_LIBRARY and FLAC_INCLUDE_DIR (:73), both internal names.
+
+# ##############################################################################
+# Dependencies - freetype
+# ##############################################################################
 if(NOT TARGET Freetype::Freetype)
   message(
     FATAL_ERROR "SFML adapter requires Freetype::Freetype target to be defined"
   )
 endif()
 
-# TODO: sfml-audio additionally needs OpenAL, Ogg, Vorbis and FLAC. Each goes
-# through the same sfml_find_package() path as freetype below and so needs the
-# same two lines, with the variable names SFML expects: OPENAL_LIBRARY /
-# OPENAL_INCLUDE_DIR, OGG_LIBRARY / OGG_INCLUDE_DIR, VORBIS_LIBRARY /
-# VORBISFILE_LIBRARY / VORBISENC_LIBRARY / VORBIS_INCLUDE_DIR, and FLAC_LIBRARY /
-# FLAC_INCLUDE_DIR. Until those are declared under cmake/deps/base, configuring
-# this adapter with SFML_BUILD_AUDIO=ON fails when SFML looks for them.
-
-# ##############################################################################
-# freetype plumbing
-#
-# How SFML is told about freetype depends on how freetype was provided, so the
-# effective mode decides rather than the platform (an override can change it).
-#
-#   sysroot / bin_url - freetype came already compiled. SFML's own
-#   / bin_path          cmake/Modules/FindFreetype.cmake finds it the way it
-#                       always has, and FREETYPE_LIBRARY ends up holding a file
-#                       path. Nothing to do.
-#
-#   source_url / git  - freetype was built in-tree. Two things then differ:
-#
-#                       a) find_package(Freetype) is redirected. The helper
-#                          declares in-tree dependencies with
-#                          OVERRIDE_FIND_PACKAGE, which writes a config file into
-#                          CMAKE_FIND_PACKAGE_REDIRECTS_DIR. That redirect wins
-#                          over a Find module on CMAKE_MODULE_PATH, even for a
-#                          default-mode find_package(), so SFML's vendored
-#                          FindFreetype.cmake never runs and the legacy variables
-#                          it would have set stay empty. sfml_add_external() then
-#                          aborts with "No path given for include dir".
-#
-#                          FetchContent's generated redirect ends with an
-#                          optional include() of <name>-extra.cmake in the same
-#                          directory, which is the supported place to supply what
-#                          the module would have.
-#
-#                       b) FREETYPE_LIBRARY has to name the in-tree target rather
-#                          than a path, so that freetype's own usage requirements
-#                          reach sfml-graphics. Which name is correct differs:
-#                          upstream only defines Freetype::Freetype through its
-#                          install export, while in-tree the same target exists
-#                          as freetype-interface.
-#
-#                       The include directories must list the binary directory
-#                       before the source directory, and both. FT_DISABLE_* are
-#                       baked into a generated ftoption.h under
-#                       ${freetype_BINARY_DIR}/include/freetype/config/, so a
-#                       source-directory-only path silently compiles sfml-graphics
-#                       against the unconfigured header.
-# ##############################################################################
-
-nd_get_dependency_mode(freetype _sfml_freetype_mode)
-
-if(_sfml_freetype_mode STREQUAL "source_url" OR _sfml_freetype_mode STREQUAL
-                                                "git"
-)
-  FetchContent_GetProperties(freetype)
-  if(NOT freetype_SOURCE_DIR OR NOT freetype_BINARY_DIR)
-    message(FATAL_ERROR "freetype reports mode '${_sfml_freetype_mode}' but "
-                        "FetchContent has not yet populated it."
-    )
-  endif()
-
-  file(
-    WRITE "${CMAKE_FIND_PACKAGE_REDIRECTS_DIR}/freetype-extra.cmake"
-    "# Automatically generated by cmake/adapters/sfml-desktop/adapter.cmake.
-# Supplies what SFML's vendored FindFreetype.cmake would have set.
-set(FREETYPE_LIBRARY Freetype::Freetype)
-set(FREETYPE_INCLUDE_DIRS \"${freetype_BINARY_DIR}/include;${freetype_SOURCE_DIR}/include\")
-set(FREETYPE_FOUND TRUE)
-"
-  )
+# find_package() execute the redirect if needed to populate legacy variables
+find_package(freetype QUIET)
+if(FREETYPE_LIBRARIES) # FREETYPE_LIBRARY must not be empty
+  set(FREETYPE_LIBRARY "${FREETYPE_LIBRARIES}")
 endif()
 
 # ##############################################################################

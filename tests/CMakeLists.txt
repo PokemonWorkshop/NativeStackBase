@@ -124,6 +124,57 @@ nd_add_case(
 nd_add_case(sysroot-targets-can-be-aliased PASS "ALIAS ACCEPTED")
 
 # ##############################################################################
+# find_package resolution
+#
+# External projects brought into the tree call find_package() themselves, with a
+# spelling we do not control. Nothing the helper does to its own call carries
+# over to theirs: <Pkg>_DIR is keyed on the exact casing declared, and module
+# mode is searched before config mode anyway. Only a config file in
+# CMAKE_FIND_PACKAGE_REDIRECTS_DIR outranks a find module, and only the
+# lowercase-hyphen form of its name matches every capitalisation.
+#
+# Without it the external project resolves the dependency from the host system
+# and links a different copy of the library than the rest of the tree - which
+# fails nowhere and is the reason these cases exist.
+# ##############################################################################
+
+nd_add_case(
+  bin-path-find-package-resolves PASS "REDIRECT: RESOLVED VIA REDIRECT"
+)
+nd_add_case(
+  bin-url-find-package-resolves PASS "REDIRECT: RESOLVED VIA REDIRECT"
+)
+nd_add_case(redirect-beats-find-module PASS "REDIRECT: FIND MODULE BYPASSED")
+nd_add_case(redirect-matches-any-case PASS "REDIRECT: ANY CASE RESOLVED")
+nd_add_case(sysroot-is-not-redirected PASS "SYSROOT: NOT REDIRECTED")
+nd_add_case(redirect-rejects-components EXPECT_ERROR PASS "cannot be satisfied")
+nd_add_case(redirect-honours-version PASS "VERSION: MISMATCH REFUSED")
+nd_add_case(redirect-version-fallback PASS "FALLBACK: ANY VERSION ACCEPTED")
+
+# ##############################################################################
+# Legacy find_package variables
+#
+# A redirected package sets no variables, only targets. A consumer written
+# before CMake had usable targets reads variables named by string instead -
+# SFML 2.6 does - so nd_redirect_find_package_legacy() publishes the documented
+# result names into the -extra.cmake hook the redirect includes.
+#
+# The names it writes are the documented ones. A consumer reading a find
+# module's internal names instead binds those in its own adapter, which is why
+# nothing here tests <PREFIX>_LIBRARY.
+# ##############################################################################
+
+nd_add_case(legacy-vars-published PASS "LEGACY: VARIABLES PUBLISHED")
+nd_add_case(legacy-vars-target-order PASS "LEGACY: ORDER PRESERVED")
+nd_add_case(legacy-vars-custom-prefix PASS "LEGACY: PREFIX HONOURED")
+nd_add_case(legacy-vars-extra-vars PASS "LEGACY: EXTRA VARS WRITTEN")
+nd_add_case(legacy-vars-skipped-for-sysroot PASS "LEGACY: SYSROOT SKIPPED")
+nd_add_case(legacy-vars-rejects-undeclared EXPECT_ERROR PASS "has not been")
+nd_add_case(
+  legacy-vars-rejects-missing-target EXPECT_ERROR PASS "which is not a target"
+)
+
+# ##############################################################################
 # Patch series
 #
 # nd_patch_series_command() validates the series while configuring; the script it
@@ -188,6 +239,9 @@ nd_add_case(override-declared-too-late EXPECT_ERROR PASS "too late")
 nd_add_case(get-mode-default PASS "MODE REPORTED: source_url")
 nd_add_case(get-mode-override-wins PASS "MODE REPORTED: sysroot")
 nd_add_case(get-mode-undeclared PASS "MODE REPORTED: NOTFOUND")
+nd_add_case(
+  get-mode-survives-reinclude PASS "REINCLUDE: MODE REPORTED: bin_path"
+)
 nd_add_case(get-mode-rejects-extra-args EXPECT_ERROR PASS "expected exactly")
 
 # ##############################################################################

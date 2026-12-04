@@ -1,0 +1,1 @@
+Fake prebuilt package that ships no version file, for the redirect fallback test.
