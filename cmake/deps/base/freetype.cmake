@@ -39,3 +39,6 @@ endif()
 if(NOT TARGET Freetype::Freetype)
   add_library(Freetype::Freetype ALIAS freetype-interface)
 endif()
+
+# SFML 2.6.2 partially depends on legacy find_package variables for freetype
+nd_redirect_find_package_legacy(freetype TARGETS Freetype::Freetype)
