@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.28)
 project(NativeStackBase)
 
+option(ND_HELPER_TEST_SUITE "Enable the CMake helper test suite" OFF)
+
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake
      ${CMAKE_CURRENT_LIST_DIR}/cmake/helpers
 )
@@ -22,11 +24,17 @@ endif()
 include(DeclareNativeDependency)
 
 # ##############################################################################
+# User overrides - Look for the ND_OVERRIDE_FILE and load the overrides if provided
+#
+# Must run before any cmake/deps/** file is included, so that every dependency
+# declaration can see the overrides. Nothing is fetched here.
+# ##############################################################################
+nd_load_override_file()
+
+# ##############################################################################
 # Tests
 # ##############################################################################
-option(HELPER_TEST_SUITE "Enable the CMake helper test suite" OFF)
-
-if(HELPER_TEST_SUITE)
+if(ND_HELPER_TEST_SUITE)
   enable_testing()
   add_subdirectory(tests)
 endif()

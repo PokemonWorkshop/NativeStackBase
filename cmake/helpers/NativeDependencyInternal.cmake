@@ -140,6 +140,35 @@ function(_declare_nd_adapter dep_name script_path)
   endif()
 endfunction()
 
+# Fetch or find <dep_name>, using the ARG_* values and the parsed OPTIONS left in the calling
+# scope by _parse_declare_native_dependency_args() or _nd_read_override_record().
+#
+# Both declare_default_native_dependency() and the override path dispatch through here, so
+# the mode list exists in one place.
+function(_nd_provision_dependency dep_name)
+  if(ARG_MODE STREQUAL "sysroot")
+    _declare_nd_sysroot(${dep_name})
+  elseif(ARG_MODE STREQUAL "source_url")
+    _declare_nd_source_url(${dep_name} ${ARG_SOURCE_URL} ${ARG_SOURCE_HASH})
+  elseif(ARG_MODE STREQUAL "git")
+    _declare_nd_git(${dep_name} ${ARG_GIT_URL} ${ARG_GIT_TAG})
+  elseif(ARG_MODE STREQUAL "bin_url")
+    _declare_nd_bin_url(${dep_name} ${ARG_BIN_URL} ${ARG_BIN_HASH})
+  elseif(ARG_MODE STREQUAL "bin_path")
+    _declare_nd_bin_path(${dep_name} "${ARG_BIN_PATH}")
+  elseif(ARG_MODE STREQUAL "cmake_adapter")
+    _declare_nd_adapter(${dep_name} ${ARG_SCRIPT})
+  else()
+    # Unreachable through the public API: _parse_declare_native_dependency_args() rejects an
+    # unknown mode first. Kept so that a new mode added there and forgotten here is loud.
+    message(
+      FATAL_ERROR
+        "_nd_provision_dependency(${dep_name}): invalid MODE '${ARG_MODE}' "
+        "(expected sysroot, source_url, git, bin_url, bin_path or cmake_adapter)"
+    )
+  endif()
+endfunction()
+
 # ##############################################################################
 # Internal macros
 # ##############################################################################
@@ -378,5 +407,75 @@ function(_nd_diff_options prefix out_conflicts)
   set(${out_conflicts}
       "${_conflicts}"
       PARENT_SCOPE
+  )
+endfunction()
+
+# Read the override recorded for <dep_name> back into the ARG_* and option variables that
+# _nd_provision_dependency() reads, so that it can fetch what the override asked for.
+#
+# A macro for the same reason as above: the values have to land in the calling scope.
+macro(_nd_read_override_record dep_name)
+  set(_nd_override_prefix "_ND_OVERRIDE_${dep_name}")
+
+  # The same field list _parse_declare_native_dependency_args() records, so a field added
+  # there is carried here without a second list to update.
+  set(_one_value
+      MODE
+      SOURCE_URL
+      SOURCE_HASH
+      GIT_URL
+      GIT_TAG
+      BIN_URL
+      BIN_HASH
+      BIN_PATH
+      SCRIPT
+  )
+  foreach(_key IN LISTS _one_value)
+    set(ARG_${_key} "$ENV{${_nd_override_prefix}_${_key}}")
+  endforeach()
+
+  # _nd_apply_options() reads these two, and a value that is itself a list survives because
+  # each one was stored under its own key.
+  set(_ARG_OPTION_KEYS "$ENV{${_nd_override_prefix}_OPTIONS}")
+  foreach(_key IN LISTS _ARG_OPTION_KEYS)
+    set(_ARG_OPTION_VAL_${_key} "$ENV{${_nd_override_prefix}_OPTION_${_key}}")
+  endforeach()
+endmacro()
+
+# Warn about every override that no dependency declaration ever used. A typo in a dependency
+# name would otherwise do nothing and report nothing.
+#
+# A warning and not an error: listing a dependency that this particular build does not use is
+# a reasonable thing to do with a file shared between several projects.
+function(_nd_override_warn_unconsumed)
+  # Copied to a normal variable first: foreach(IN LISTS) takes variable names, and would
+  # look for one literally called "ENV{_ND_OVERRIDE_DEPS}" rather than reading the
+  # environment.
+  set(_recorded "$ENV{_ND_OVERRIDE_DEPS}")
+  foreach(_dep IN LISTS _recorded)
+    if(NOT DEFINED ENV{_ND_OVERRIDE_${_dep}_CONSUMED})
+      message(
+        AUTHOR_WARNING
+          "Override for '${_dep}' was never used: no declare_default_native_dependency"
+          "(${_dep}) ran in this build. Check the spelling, or remove the entry."
+      )
+    endif()
+  endforeach()
+endfunction()
+
+# Schedule the check above, once per configure.
+#
+# Deferred to the end of the top-level directory rather than run on the spot: at the moment an
+# override is recorded, no dependency has been declared yet, so every override would look
+# unused. Called from declare_override_native_dependency(), which both override sources go
+# through, so the file loader needs no scheduling of its own.
+function(_nd_schedule_unconsumed_override_check)
+  get_property(_scheduled GLOBAL PROPERTY _ND_UNCONSUMED_CHECK_SCHEDULED)
+  if(_scheduled)
+    return()
+  endif()
+  set_property(GLOBAL PROPERTY _ND_UNCONSUMED_CHECK_SCHEDULED TRUE)
+  cmake_language(
+    DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _nd_override_warn_unconsumed
   )
 endfunction()

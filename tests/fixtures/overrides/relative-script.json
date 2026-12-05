@@ -1,0 +1,6 @@
+{
+  "NdAdapterDep": {
+    "MODE": "cmake_adapter",
+    "SCRIPT": "plain-adapter.cmake"
+  }
+}

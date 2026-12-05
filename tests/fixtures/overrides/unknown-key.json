@@ -1,0 +1,6 @@
+{
+  "demodep": {
+    "MODE": "sysroot",
+    "NO_SUCH_KEY": "whatever"
+  }
+}

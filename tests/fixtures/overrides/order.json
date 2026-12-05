@@ -1,0 +1,10 @@
+{
+  "AAadapterDep": {
+    "MODE": "cmake_adapter",
+    "SCRIPT": "needs-target-adapter.cmake"
+  },
+  "NdFakeBinDep": {
+    "MODE": "bin_path",
+    "BIN_PATH": "../binpkg"
+  }
+}
