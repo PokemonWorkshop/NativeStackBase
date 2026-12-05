@@ -2,6 +2,7 @@ include_guard(GLOBAL)
 
 include(NativeDependencyInternal)
 include(RedirectFindPackage)
+include(OverrideFile)
 
 # ##############################################################################
 # Public API
@@ -146,40 +147,46 @@ function(declare_default_native_dependency dep_name)
     _nd_store_options(${_prefix})
 
     # Then actually fetch/find the dependency
-    if(ARG_MODE STREQUAL "sysroot")
-      _declare_nd_sysroot(${dep_name})
-    elseif(ARG_MODE STREQUAL "source_url")
-      _declare_nd_source_url(${dep_name} ${ARG_SOURCE_URL} ${ARG_SOURCE_HASH})
-    elseif(ARG_MODE STREQUAL "git")
-      _declare_nd_git(${dep_name} ${ARG_GIT_URL} ${ARG_GIT_TAG})
-    elseif(ARG_MODE STREQUAL "bin_url")
-      _declare_nd_bin_url(${dep_name} ${ARG_BIN_URL} ${ARG_BIN_HASH})
-    elseif(ARG_MODE STREQUAL "bin_path")
-      _declare_nd_bin_path(${dep_name} "${ARG_BIN_PATH}")
-    elseif(ARG_MODE STREQUAL "cmake_adapter")
-      _declare_nd_adapter(${dep_name} ${ARG_SCRIPT})
-    else()
-      message(
-        FATAL_ERROR
-          "declare_default_native_dependency(${dep_name}): invalid MODE '${ARG_MODE}' "
-          "(expected sysroot, source_url, git, bin_url, bin_path or cmake_adapter)"
-      )
-    endif()
-  else()
+    _nd_provision_dependency(${dep_name})
+  elseif(DEFINED ENV{_ND_OVERRIDE_${dep_name}_CONSUMED})
+    # Another default declaration for this dependency already fetched the override.
     message(
-      STATUS "Found override declaration for ${dep_name} - skipping default"
+      STATUS "Override for ${dep_name} already applied - skipping default"
     )
+  else()
+    # An override was recorded but nothing has fetched it yet.
+    message(STATUS "Applying override for ${dep_name} - skipping default")
+    _nd_read_override_record(${dep_name})
+    set(ENV{_ND_OVERRIDE_${dep_name}_CONSUMED} 1)
+    _nd_provision_dependency(${dep_name})
   endif()
 endfunction()
 
+#
+# Declare an override version to use for a given native dependency. Supports the exact same fives
+# modes and configuration as declare_default_native_dependency().
+#
+# An override must be called BEFORE the default declaration of the same dependency.
+#
+# You can also declare override through the use of a JSON file and the ND_OVERRIDE_FILE flag.
+# This function is strictly equivalent as it is called by the JSON file loader.
+#
+# Note:
+# Records the override. It does not fetch anything: declare_default_native_dependency()
+# does that when it reaches this dependency.
+#
 function(declare_override_native_dependency dep_name)
+  # Records the override. It does not fetch anything
+  #
+  # Fetching here instead would pin the order to the order the overrides are written in,
+  # rather than the order in which the cmake/deps/** files include each other.
+  #
+  # The body is not factored into a shared macro: cmake_parse_arguments(PARSE_ARGV) reads the
+  # arguments of the enclosing *function*, so such a macro would silently parse nothing when
+  # called from anywhere else.
   _parse_declare_native_dependency_args(declare_override_native_dependency)
 
-  # An override only has an effect if it is declared before the default it
-  # overrides: once the default has been processed the dependency is already
-  # fetched, and this call would silently do nothing. _ND_<dep>_MODE is recorded
-  # by declare_default_native_dependency() only when it actually processed the
-  # dependency, so its presence means exactly "too late".
+  # An override only has an effect if it is recorded before the default it overrides.
   if(DEFINED ENV{_ND_${dep_name}_MODE})
     message(
       FATAL_ERROR
@@ -191,7 +198,9 @@ function(declare_override_native_dependency dep_name)
     )
   endif()
 
-  # Conflict check against a previous declaration
+  # Conflict check against a previous declaration. This is also what keeps the two override
+  # sources exclusive: the file is read first, so a repository declaring a different override
+  # for the same dependency is reported instead of silently losing.
   message(CHECK_START "Checking ${dep_name} for previous override declaration")
   set(_prefix "_ND_OVERRIDE_${dep_name}")
   if(DEFINED ENV{${_prefix}_MODE})
@@ -221,9 +230,7 @@ function(declare_override_native_dependency dep_name)
     endif()
 
     message(CHECK_PASS "found compatible declaration - skipping redeclaration")
-    return()
   else()
-    # First declaration - declare the ENV values
     message(CHECK_PASS "found none")
     foreach(_key IN LISTS _one_value)
       if(NOT _key STREQUAL "NAME")
@@ -231,27 +238,12 @@ function(declare_override_native_dependency dep_name)
       endif()
     endforeach()
     _nd_store_options(${_prefix})
-  endif()
 
-  # Then actually calls the underlying logic
-  if(ARG_MODE STREQUAL "sysroot")
-    _declare_nd_sysroot(${dep_name})
-  elseif(ARG_MODE STREQUAL "source_url")
-    _declare_nd_source_url(${dep_name} ${ARG_SOURCE_URL} ${ARG_SOURCE_HASH})
-  elseif(ARG_MODE STREQUAL "git")
-    _declare_nd_git(${dep_name} ${ARG_GIT_URL} ${ARG_GIT_TAG})
-  elseif(ARG_MODE STREQUAL "bin_url")
-    _declare_nd_bin_url(${dep_name} ${ARG_BIN_URL} ${ARG_BIN_HASH})
-  elseif(ARG_MODE STREQUAL "bin_path")
-    _declare_nd_bin_path(${dep_name} "${ARG_BIN_PATH}")
-  elseif(ARG_MODE STREQUAL "cmake_adapter")
-    _declare_nd_adapter(${dep_name} ${ARG_SCRIPT})
-  else()
-    message(
-      FATAL_ERROR
-        "declare_override_native_dependency(${dep_name}): invalid MODE '${ARG_MODE}' "
-        "(expected sysroot, source_url, git, bin_url, bin_path or cmake_adapter)"
-    )
+    # Tracked so that an override nobody ever used is reported at the end of the configure.
+    set(_recorded "$ENV{_ND_OVERRIDE_DEPS}")
+    list(APPEND _recorded "${dep_name}")
+    set(ENV{_ND_OVERRIDE_DEPS} "${_recorded}")
+    _nd_schedule_unconsumed_override_check()
   endif()
 endfunction()
 

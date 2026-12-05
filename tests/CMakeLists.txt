@@ -245,6 +245,53 @@ nd_add_case(
 nd_add_case(get-mode-rejects-extra-args EXPECT_ERROR PASS "expected exactly")
 
 # ##############################################################################
+# Override file
+#
+# A developer can redirect a dependency with a JSON file and no CMake edit:
+#   cmake -S . -B build -DND_OVERRIDE_FILE=/my/override.json
+#
+# An override is only recorded, never fetched on the spot. That is what makes
+# the order of the entries irrelevant: string(JSON MEMBER) returns them sorted,
+# which has nothing to do with the order dependencies need each other in.
+# ##############################################################################
+
+nd_add_case(override-file-absent PASS "DEP SEES DEMO_OPT='ON' DEMO_OTHER='OFF'")
+nd_add_case(override-file-missing EXPECT_ERROR PASS "does not exist")
+nd_add_case(
+  override-file-not-an-object EXPECT_ERROR PASS "must hold a JSON object"
+)
+nd_add_case(
+  override-file-entry-not-an-object EXPECT_ERROR PASS "must be an object"
+)
+nd_add_case(
+  override-file-rejects-unknown-key EXPECT_ERROR PASS "unknown arguments"
+)
+nd_add_case(
+  override-file-rejects-wrong-type EXPECT_ERROR PASS "must be a single value"
+)
+nd_add_case(
+  override-file-rejects-options-wrong-type EXPECT_ERROR PASS
+  "must be a value or"
+)
+nd_add_case(override-file-relative-script PASS "RELPATH: ADAPTER RAN")
+nd_add_case(
+  override-file-order-independent PASS "ORDER: ADAPTER SAW THE TARGET"
+)
+nd_add_case(
+  override-file-replaces-default PASS "DEP SEES DEMO_OPT='OFF' DEMO_OTHER='ON'"
+)
+nd_add_case(
+  override-file-option-types PASS "DEP SEES DEMO_OPT='OFF' DEMO_OTHER='ON'"
+)
+nd_add_case(
+  override-file-conflicts-with-cmake-override EXPECT_ERROR PASS
+  "OPTIONS DEMO_OTHER"
+)
+nd_add_case(override-file-warns-unconsumed PASS "was never used")
+nd_add_case(cmake-override-warns-unconsumed PASS "was never used")
+nd_add_case(override-not-fetched-twice PASS "TWICE: FETCHED ONCE")
+
+# ##############################################################################
 # Argument validation
 # ##############################################################################
 

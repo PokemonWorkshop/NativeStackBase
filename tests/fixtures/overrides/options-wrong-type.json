@@ -1,0 +1,6 @@
+{
+  "demodep": {
+    "MODE": "sysroot",
+    "OPTIONS": { "DEMO_OPT": { "nested": "no" } }
+  }
+}
