@@ -90,6 +90,8 @@ set(SFML_BUILD_NETWORK OFF)
 set(SFML_BUILD_EXAMPLES OFF)
 set(SFML_BUILD_DOC OFF)
 set(SFML_BUILD_TEST_SUITE OFF)
+# Do not install SFML's pkg-config files. Not relocatable and buggy
+set(SFML_INSTALL_PKGCONFIG_FILES OFF)
 
 FetchContent_Declare(
   SFML
