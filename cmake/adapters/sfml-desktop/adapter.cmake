@@ -23,22 +23,18 @@ set(_sfml_adapter_dir "${CMAKE_CURRENT_LIST_DIR}")
 # Dependencies
 # ##############################################################################
 
-# TODO: sfml-audio additionally needs OpenAL, Ogg, Vorbis and FLAC, none of which is
-# declared under cmake/deps/base yet, so configuring with SFML_BUILD_AUDIO=ON fails when
-# SFML looks for them. What each needs *here* once declared, which is less than it looks:
+# How much plumbing each dependency needs here, which is less than it looks:
 #
 #   OpenAL - nothing. Vanilla 2.6.2 takes it as the OpenAL::OpenAL target
 #            (Audio/CMakeLists.txt:71 and :85), not through sfml_find_package(). Note the
 #            SFML-opengl-es2 fork does route it through the legacy path, so a shared
 #            declaration has to satisfy both.
-#   Vorbis - nothing. It reads VORBIS_INCLUDE_DIRS / VORBIS_LIBRARIES (:72), which are the
-#            documented result names nd_redirect_find_package_legacy() publishes. Ogg folds
-#            into VORBIS_LIBRARIES, which is why that declaration's TARGETS list has to
-#            state the static link order.
+#   Vorbis - nothing. It reads VORBIS_INCLUDE_DIRS / VORBIS_LIBRARIES (:72). Ogg folds
+#            into VORBIS_LIBRARIES.
 #   FLAC   - two bindings, FLAC_LIBRARY and FLAC_INCLUDE_DIR (:73), both internal names.
+#   Freetype - one binding, FREETYPE_LIBRARY (Graphics/CMakeLists.txt:126). Its include side
+#            reads the documented plural name.
 
-# ##############################################################################
-# Dependencies - freetype
 # ##############################################################################
 if(NOT TARGET Freetype::Freetype)
   message(
@@ -50,6 +46,19 @@ endif()
 find_package(freetype QUIET)
 if(FREETYPE_LIBRARIES) # FREETYPE_LIBRARY must not be empty
   set(FREETYPE_LIBRARY "${FREETYPE_LIBRARIES}")
+endif()
+
+# ##############################################################################
+if(NOT TARGET OpenAL::OpenAL)
+  message(
+    FATAL_ERROR "SFML adapter requires OpenAL::OpenAL target to be defined"
+  )
+endif()
+
+find_package(flac QUIET)
+if(FLAC_LIBRARIES) # FLAC_LIBRARY must not be empty
+  set(FLAC_LIBRARY "${FLAC_LIBRARIES}")
+  set(FLAC_INCLUDE_DIR "${FLAC_INCLUDE_DIRS}")
 endif()
 
 # ##############################################################################
@@ -90,6 +99,13 @@ set(SFML_BUILD_NETWORK OFF)
 set(SFML_BUILD_EXAMPLES OFF)
 set(SFML_BUILD_DOC OFF)
 set(SFML_BUILD_TEST_SUITE OFF)
+# Make sure WIN32 uses dependencies from the tree
+# TODO: this also disables SFML's install(DIRECTORY extlibs/...) rules, which are gated on
+# NOT SFML_USE_SYSTEM_DEPS (CMakeLists.txt:420-447).
+# TODO: APPLE the option hard-errors if
+# SFML_INSTALL_XCODE_TEMPLATES is also on, because those templates need the bundled
+# frameworks.
+set(SFML_USE_SYSTEM_DEPS ON)
 # Do not install SFML's pkg-config files. Not relocatable and buggy
 set(SFML_INSTALL_PKGCONFIG_FILES OFF)
 
