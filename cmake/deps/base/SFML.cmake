@@ -15,6 +15,14 @@ include(DeclareNativeDependency)
 
 include(deps/base/freetype)
 
+# sfml-audio's dependencies.
+#
+# ogg is not listed: SFML has no find_package() call for it, so it is included
+# and published by vorbis and flac instead.
+include(deps/base/openal)
+include(deps/base/vorbis)
+include(deps/base/flac)
+
 if(ANDROID OR SWITCH)
   # Unsupported
   message(
