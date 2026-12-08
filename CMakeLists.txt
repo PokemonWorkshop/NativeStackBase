@@ -24,6 +24,13 @@ endif()
 include(DeclareNativeDependency)
 
 # ##############################################################################
+# Relocatable install
+#
+# The variables are directory-scoped, so this call only covers the targets created here and below.
+# ##############################################################################
+nd_make_install_rpath_relocatable()
+
+# ##############################################################################
 # User overrides - Look for the ND_OVERRIDE_FILE and load the overrides if provided
 #
 # Must run before any cmake/deps/** file is included, so that every dependency
