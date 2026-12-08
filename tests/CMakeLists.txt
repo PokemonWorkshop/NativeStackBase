@@ -292,6 +292,26 @@ nd_add_case(cmake-override-warns-unconsumed PASS "was never used")
 nd_add_case(override-not-fetched-twice PASS "TWICE: FETCHED ONCE")
 
 # ##############################################################################
+# Relocatable install
+#
+# CMake gives a built library the build tree as its run-time search path, then
+# strips that to nothing on install unless CMAKE_INSTALL_RPATH says otherwise -
+# so an installed library cannot find the libraries beside it at all. Nothing
+# fails at build time, and nothing fails at install time either; it fails when
+# somebody runs the installed tree on another machine.
+#
+# These cases cover what the macro writes. What they cannot cover is the result:
+# the harness is LANGUAGES NONE, so no binary is ever linked here. That needs a
+# real build and readelf -d.
+# ##############################################################################
+
+nd_add_case(install-rpath-set PASS "RPATH: SET TO")
+nd_add_case(install-rpath-states-defaults PASS "DEFAULTS: ALL THREE")
+nd_add_case(install-rpath-idempotent PASS "IDEMPOTENT: FLAG APPENDED ONCE")
+nd_add_case(install-rpath-apple-ids PASS "APPLE: IDS DEFERRED")
+nd_add_case(install-rpath-warns-when-late PASS "non-relocatable")
+
+# ##############################################################################
 # Argument validation
 # ##############################################################################
 

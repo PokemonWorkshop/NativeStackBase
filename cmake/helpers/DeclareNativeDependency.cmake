@@ -3,6 +3,7 @@ include_guard(GLOBAL)
 include(NativeDependencyInternal)
 include(RedirectFindPackage)
 include(OverrideFile)
+include(InstallRuntime)
 
 # ##############################################################################
 # Public API
