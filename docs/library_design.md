@@ -4,12 +4,25 @@ This document outlines the guidelines on how to produce a C/C++ library for the 
 ## The basics
 TODO
 
+### Add a namespace
+You should publish an alias of your library in a namespace in the build tree, so that exported targets
+and build-tree targets are always the same.
+
+```cmake
+add_library(foo::foo ALIAS foo)
+```
+
+The namespaced alias is the name the dependents should use to refer to your library.
+
 ## Making the library installable
 This step is required so that the library can be easily exported, and used by other projects:
 - either a precompiled library reused in a CI
 - or when building the entire native stack
 
 ### Prepare the library
+#### Relocatable RPATH
+You must make sure to call `nd_make_install_rpath_relocatable()` in your top-level `CMakeLists.txt` file.
+
 #### Include directories
 You must split the `PUBLIC` include directories between `BUILD_INTERFACE` and `INSTALL_INTERFACE`:
  - `BUILD_INTERFACE` for where to find the headers in the build tree
@@ -26,12 +39,6 @@ target_include_directories(foo PUBLIC
 > Be careful with the path you provide to provide the same exact include API for both in-tree and installed package.
 > If `#include <foo/bar.h>` works in the build tree, it should also work after installation.
 
-#### Add a namespace
-As mentionned in the upper sections (TODO), you should publish an alias of your library in a namespace in the build tree, so that exported targets and build-tree targets are always the same.
-
-```cmake
-add_library(foo::foo ALIAS foo)
-```
 
 ### Install rules
 First, declare where to install the library itself (library, binaries...)
