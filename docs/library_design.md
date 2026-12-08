@@ -16,8 +16,8 @@ The namespaced alias is the name the dependents should use to refer to your libr
 
 ## Making the library installable
 This step is required so that the library can be easily exported, and used by other projects:
-- either a precompiled library reused in a CI
-- or when building the entire native stack
+- when building the entire native stack
+- (optional) as a precompiled library reused in a CI
 
 ### Prepare the library
 #### Relocatable RPATH
@@ -72,7 +72,7 @@ install(
 > The result must match the `INSTALL_INTERFACE` path declared above, so that `#include <foo/bar.h>` resolves the same way
 > in both trees. `FILES_MATCHING` keeps the `.cpp` files out when sources sit next to headers, not needed when headers are in a separate directory.
 
-### Export a CMake package
+### (Optional) Export a CMake package
 This step is required if you want your library to be used in MODE `bin_url` / `bin_path` by other libraries.
 
 The goal is to export a CMake config to make your library discoverable by CMake.
