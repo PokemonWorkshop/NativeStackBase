@@ -26,7 +26,7 @@ elseif(LINUX)
     SOURCE_URL https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz
     SOURCE_HASH
       "SHA256=b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b"
-    OPTIONS BUILD_TESTING=OFF
+    OPTIONS BUILD_TESTING=OFF CMAKE_POLICY_VERSION_MINIMUM=3.5
   )
 elseif(SWITCH)
   # Use portlib
