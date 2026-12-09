@@ -13,15 +13,15 @@ include(DeclareNativeDependency)
 #   sfml-audio
 # ##############################################################################
 
-include(deps/base/freetype)
+nd_import_base_dependency(freetype)
 
 # sfml-audio's dependencies.
 #
-# ogg is not listed: SFML has no find_package() call for it, so it is included
+# ogg is not listed: SFML has no find_package() call for it, so it is imported
 # and published by vorbis and flac instead.
-include(deps/base/openal)
-include(deps/base/vorbis)
-include(deps/base/flac)
+nd_import_base_dependency(openal)
+nd_import_base_dependency(vorbis)
+nd_import_base_dependency(flac)
 
 if(ANDROID OR SWITCH)
   # Unsupported
@@ -34,7 +34,7 @@ elseif(WIN32 OR LINUX)
   declare_default_native_dependency(
     SFML
     MODE cmake_adapter
-    SCRIPT ${_NATIVE_STACK_BASE_DIR}/cmake/adapters/sfml-desktop/adapter.cmake
+    SCRIPT ${CMAKE_CURRENT_LIST_DIR}/SFML/adapter.cmake
   )
 elseif(APPLE)
   message(FATAL_ERROR "TODO")

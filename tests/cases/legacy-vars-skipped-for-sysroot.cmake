@@ -1,7 +1,7 @@
 # sysroot is not redirected, so there is no config file to hang an -extra.cmake off, and the
 # find module that answers is required to set these variables itself - see
 # cmake/modules/README.md. The call must therefore be a quiet no-op rather than an error:
-# the same cmake/deps/base/<dep>.cmake serves every mode, and writing the branch out there
+# the same external/base/<dep>.cmake serves every mode, and writing the branch out there
 # per mode is what this helper exists to avoid.
 list(APPEND CMAKE_PREFIX_PATH "${ND_FIXTURES_DIR}/sysrootpkg")
 

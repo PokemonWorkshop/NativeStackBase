@@ -1,6 +1,7 @@
 # CMake Adapters
 
-This directory contains CMake adapters for base dependencies not supporting CMake out of the box. This include:
+An adapter is a CMake script standing in for a base dependency that does not support CMake out of the box. It
+lives beside the declaration that names it, in `external/base/<name>/adapter.cmake`. This include:
 - Projects using `autotools`/`Make`: they should be adapted through the use of ExternalProject
 - Projects using `CMake` but in an incompatible/broken way:
   - Not supporting `FetchContent` / breaking in-tree build
@@ -59,7 +60,7 @@ For your adapter, you might need to redirect `find_package` and its variable. Th
  - `nd_redirect_find_package`: Force the redirection of `find_package` for a given dependency, making sure it always
  resolve. However it does not define actually anything. If a dependency is provided by `declare_default_native_dependency`,
  the redirection is already taken care of.
- - `nd_redirect_find_package_legacy`: Make sure a `find_package` redirection also populates the legacy `<DEP>_LIBRARY` and 
+ - `nd_redirect_find_package_legacy`: Make sure a `find_package` redirection also populates the legacy `<DEP>_LIBRARY` and
  `<DEP>_INCLUDE_DIRS` variables, which some old projects still rely on. If a dependency is provided by `declare_default_native_dependency`,
  then the call to `nd_redirect_find_package_legacy` should be done in its dependency module and not in the consuming adapter.
 

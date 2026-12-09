@@ -312,6 +312,53 @@ nd_add_case(install-rpath-apple-ids PASS "APPLE: IDS DEFERRED")
 nd_add_case(install-rpath-warns-when-late PASS "non-relocatable")
 
 # ##############################################################################
+# Importing declarations
+#
+# A dependency is declared in a file of its own and provisioned by including it.
+# The alternative - putting each repository's root on CMAKE_MODULE_PATH so that
+# include(external/base/foo) resolves - fails quietly in two ways: two
+# repositories holding the same relative path are picked between on list order,
+# and every root also becomes a find_package() module search directory for the
+# whole tree, fetched subprojects included.
+#
+# So the import is a pair of macros that resolve the path themselves. Macros,
+# because including a declaration is what provisions the dependency, and a
+# declaration sets variables for the tree it is adding to.
+# ##############################################################################
+
+nd_add_case(
+  import-dependency-includes-file PASS "IMPORT: PROJECT FILE INCLUDED"
+)
+nd_add_case(
+  import-dependency-anchors-on-project-root PASS
+  "IMPORT: PROJECT FILE INCLUDED"
+)
+nd_add_case(
+  import-dependency-runs-in-caller-scope PASS "IMPORT: VARIABLE REACHED CALLER"
+)
+nd_add_case(
+  import-dependency-rejects-missing EXPECT_ERROR PASS "no such dependency in"
+)
+nd_add_case(
+  import-dependency-rejects-extra-args EXPECT_ERROR PASS
+  "expected exactly one dependency name"
+)
+nd_add_case(
+  import-base-dependency-includes-file PASS "IMPORT: BASE FILE INCLUDED"
+)
+nd_add_case(
+  import-base-dependency-finds-its-adapter PASS
+  "IMPORT: ADAPTER BESIDE DECLARATION"
+)
+nd_add_case(
+  import-base-dependency-rejects-missing EXPECT_ERROR PASS
+  "no such base dependency"
+)
+nd_add_case(
+  import-base-dependency-requires-base-dir EXPECT_ERROR PASS "is not set"
+)
+
+# ##############################################################################
 # Argument validation
 # ##############################################################################
 

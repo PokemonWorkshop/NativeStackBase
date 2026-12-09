@@ -1,13 +1,15 @@
 # Base dependencies
 
 One file per dependency, named after it, declaring where that dependency comes
-from on each platform. A consumer includes the file and then links the targets
-it names:
+from on each platform. A consumer imports the file and then links the targets it
+names:
 
 ```cmake
-include(deps/base/vorbis)
+nd_import_base_dependency(vorbis)
 target_link_libraries(my_target PRIVATE Vorbis::vorbis)
 ```
+
+The name is the file name, and it is case-sensitive: `SFML`, not `sfml`.
 
 ## The shape of a file
 
@@ -105,9 +107,23 @@ redirect then answers:
 
 ```cmake
 elseif(LINUX)
-  include(deps/base/ogg)
+  nd_import_base_dependency(ogg)
   declare_default_native_dependency(vorbis MODE source_url ...)
 ```
 
-The order matters: the include has to come before the declaration that needs
-it.
+The order matters: the import has to come before the declaration that needs it.
+
+## Adapters and patches
+
+A dependency that needs an adapter or a patch series keeps them in a directory
+of its own name beside the declaration - `SFML.cmake` next to `SFML/`. The
+declaration is what names the adapter, relative to itself, so the path never
+reaches the project importing it:
+
+```cmake
+declare_default_native_dependency(
+  SFML MODE cmake_adapter SCRIPT ${CMAKE_CURRENT_LIST_DIR}/SFML/adapter.cmake
+)
+```
+
+See [ADAPTERS.md](ADAPTERS.md) for what an adapter owes its consumers.

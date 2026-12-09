@@ -127,7 +127,7 @@ install(
 ```
 
 > [!IMPORTANT]
-> The casing in the config file MUST match the exact name as declared in `cmake/deps/`.
-> ie: if the dependency is declared as `bAr` in `cmake/deps/`, the config file must be named `bar-config.cmake` or `bArConfig.cmake`.
+> The casing in the config file MUST match the exact name as declared in `external/`.
+> ie: if the dependency is declared as `bAr` in `external/`, the config file must be named `bar-config.cmake` or `bArConfig.cmake`.
 
 Do not split `foo` into components, the framework's redirection rejects them.

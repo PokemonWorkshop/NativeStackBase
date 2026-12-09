@@ -16,7 +16,7 @@ include(NativeDependencyInternal)
 # Read ND_OVERRIDE_FILE and record every entry as a native dependency override. Does nothing
 # when the variable is empty.
 #
-# Call it once, from the NativeStackBase CMakeLists.txt, before any cmake/deps/** file is
+# Call it once, from the NativeStackBase CMakeLists.txt, before any external/base/** file is
 # included. Nothing is fetched here: an override is only recorded, and
 # declare_default_native_dependency() fetches it when it reaches that dependency. That is
 # deliberate, see below.
