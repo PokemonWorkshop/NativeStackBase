@@ -15,7 +15,7 @@ elseif(WIN32)
   declare_default_native_dependency(flac MODE sysroot)
 elseif(LINUX)
   # FLAC calls find_package(Ogg) when WITH_OGG is on
-  include(deps/base/ogg)
+  nd_import_base_dependency(ogg)
 
   # Note: BUILD_CXXLIBS=OFF drops libFLAC++, unused but shipped nonetheless by MSYS2
   declare_default_native_dependency(

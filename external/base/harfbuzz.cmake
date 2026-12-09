@@ -14,7 +14,7 @@ elseif(WIN32)
   # Use provided MSYS2 package
   declare_default_native_dependency(harfbuzz MODE sysroot)
 elseif(LINUX)
-  include(deps/base/freetype)
+  nd_import_base_dependency(freetype)
 
   # Build from source in-tree
   declare_default_native_dependency(

@@ -1,4 +1,4 @@
-# Every cmake/deps/**/*.cmake includes DeclareNativeDependency.cmake, so it is included
+# Every external/**/*.cmake includes DeclareNativeDependency.cmake, so it is included
 # several times per configure - something no other case exercises, because the harness
 # includes it once.
 #

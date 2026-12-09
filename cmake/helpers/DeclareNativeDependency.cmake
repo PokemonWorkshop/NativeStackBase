@@ -4,6 +4,7 @@ include(NativeDependencyInternal)
 include(RedirectFindPackage)
 include(OverrideFile)
 include(InstallRuntime)
+include(ImportDependency)
 
 # ##############################################################################
 # Public API
@@ -180,7 +181,7 @@ function(declare_override_native_dependency dep_name)
   # Records the override. It does not fetch anything
   #
   # Fetching here instead would pin the order to the order the overrides are written in,
-  # rather than the order in which the cmake/deps/** files include each other.
+  # rather than the order in which the external/base/** files import each other.
   #
   # The body is not factored into a shared macro: cmake_parse_arguments(PARSE_ARGV) reads the
   # arguments of the enclosing *function*, so such a macro would silently parse nothing when

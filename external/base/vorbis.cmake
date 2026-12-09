@@ -17,7 +17,7 @@ elseif(WIN32)
   declare_default_native_dependency(vorbis MODE sysroot)
 elseif(LINUX)
   # libvorbis calls find_package(Ogg)
-  include(deps/base/ogg)
+  nd_import_base_dependency(ogg)
 
   # Build from source in-tree
   declare_default_native_dependency(
