@@ -15,6 +15,10 @@ elseif(WIN32)
   declare_default_native_dependency(freetype MODE sysroot)
 elseif(LINUX)
   # Build from source in-tree
+  #
+  # FT_REQUIRE_ZLIB makes a missing answer an error: freetype would otherwise fall back,
+  # silently, to its bundled copy.
+  nd_import_base_dependency(zlib)
   declare_default_native_dependency(
     freetype
     MODE source_url
@@ -23,7 +27,7 @@ elseif(LINUX)
     SOURCE_HASH
       "SHA256=36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba775e785a5f"
     OPTIONS FT_DISABLE_HARFBUZZ=ON FT_DISABLE_PNG=ON FT_DISABLE_BROTLI=ON
-            FT_DISABLE_BZIP2=ON
+            FT_DISABLE_BZIP2=ON FT_REQUIRE_ZLIB=ON
   )
 elseif(SWITCH)
   # Use portlib
