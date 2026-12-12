@@ -14,6 +14,8 @@ set(_NATIVE_STACK_BASE_DIR
 # ##############################################################################
 if(SWITCH)
   list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake/modules/switch)
+elseif(WIN32)
+  list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR}/cmake/modules/win32)
 endif()
 
 # ##############################################################################
