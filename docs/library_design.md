@@ -1,5 +1,9 @@
 # Library Design Guidelines
-This document outlines the guidelines on how to produce a C/C++ library for the NativeStack ecosystem of PokemonWorkshop.
+This document outlines the guidelines on how to produce a C/C++ library for the NativeStack ecosystem of PokemonWorkshop. This only applies to libraries intended to be part of the NativeStack ecosystem.
+
+To design a native Ruby extension, you should follow these guidelines: [ruby_extension_design.md](ruby_extension_design.md)
+
+To add an external (not part of PokemonWorkshop) library to the NativeStack ecosystem, you should instead follow the guidelines for adding a base dependency: [external/base/README.md](../external/base/README.md).
 
 ## The basics
 TODO

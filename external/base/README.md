@@ -71,16 +71,11 @@ if(NOT TARGET Vorbis::vorbis)
 endif()
 ```
 
-Do not add this blindly. Most projects already declare their own namespaced
-alias in-tree, which makes the block dead code — libogg, FLAC and openal-soft
-all do. Check the dependency's own `CMakeLists.txt` first, and say in the
-banner where the alias comes from when it is theirs.
-
 ## Legacy find_package variables
 
 A dependency that is only consumed through targets needs nothing more. One that
-is consumed by a project reading `<PREFIX>_LIBRARIES` / `<PREFIX>_INCLUDE_DIRS`
-variables, as SFML 2.6 does, needs them published:
+is consumed by an old project reading legacy `<PREFIX>_LIBRARIES` / `<PREFIX>_INCLUDE_DIRS`
+variables, needs them published:
 
 ```cmake
 nd_redirect_find_package_legacy(
@@ -101,9 +96,7 @@ Three rules:
 
 ## Depending on another base dependency
 
-Include it first, inside the branch that needs it. libvorbis and FLAC both call
-`find_package(Ogg)` from their own CMakeLists, which the ogg declaration's
-redirect then answers:
+Include it first, inside the branch that needs it.
 
 ```cmake
 elseif(LINUX)
