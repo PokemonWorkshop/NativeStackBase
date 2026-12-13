@@ -5,7 +5,7 @@ include_guard(GLOBAL)
 # nd_mark_as_ruby_extension()
 #
 # Mark the target <name> as a Ruby extension, setting appropriate properties.
-# It will make the extension relocatable, and remove the `lib` prefix from the target.
+# Remove the lib prefix from the target and make a MODULE (shared) extension relocatable.
 #
 # Usage:
 #   nd_mark_as_ruby_extension(<name>)
@@ -27,6 +27,10 @@ function(nd_mark_as_ruby_extension target_name)
     message(FATAL_ERROR "A ruby extension must be MODULE (shared) or STATIC.")
   endif()
 
+  if(_type STREQUAL "STATIC_LIBRARY")
+    return()
+  endif()
+
   if(NOT TARGET Ruby::ruby)
     message(
       FATAL_ERROR
@@ -41,17 +45,20 @@ function(nd_mark_as_ruby_extension target_name)
     )
   endif()
 
+  set_target_properties(
+    ${target_name} PROPERTIES PREFIX "" # Ruby loads foo.so, not libfoo.so
+                              SUFFIX ".${_dlext}"
+  )
+
   if(APPLE)
     set(_origin "@loader_path")
-  else()
+  elseif(UNIX)
     set(_origin "$ORIGIN")
   endif()
-
-  set_target_properties(
-    ${target_name}
-    PROPERTIES PREFIX "" # Ruby loads foo.so, not libfoo.so
-               SUFFIX ".${_dlext}"
-               BUILD_RPATH "${_origin}"
-               INSTALL_RPATH "${_origin}"
-  )
+  if(DEFINED _origin)
+    set_target_properties(
+      ${target_name} PROPERTIES BUILD_RPATH "${_origin}" INSTALL_RPATH
+                                                         "${_origin}"
+    )
+  endif()
 endfunction()

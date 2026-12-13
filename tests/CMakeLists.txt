@@ -312,6 +312,30 @@ nd_add_case(install-rpath-apple-ids PASS "APPLE: IDS DEFERRED")
 nd_add_case(install-rpath-warns-when-late PASS "non-relocatable")
 
 # ##############################################################################
+# Ruby extensions
+#
+# Ruby requires an extension by its file name, foo.<DLEXT>, and DLEXT is not
+# the platform's shared-library suffix everywhere (MinGW Ruby loads .so DLLs). A
+# wrong name or suffix fails only when the extension is required.
+#
+# The extensions are IMPORTED stand-ins and Ruby::ruby a proxy carrying
+# RUBY_DLEXT: the harness enables no language, so a real MODULE target cannot be
+# generated, and no Ruby is needed to check what the helper reads and sets.
+# ##############################################################################
+
+nd_add_case(ruby-ext-module-marked PASS "RUBY EXT: MODULE MARKED")
+nd_add_case(ruby-ext-suffix-from-dlext PASS "RUBY EXT: SUFFIX FROM DLEXT")
+nd_add_case(ruby-ext-apple-loader-path PASS "RUBY EXT: LOADER PATH")
+nd_add_case(ruby-ext-windows-no-rpath PASS "RUBY EXT: NO RPATH ON WINDOWS")
+nd_add_case(ruby-ext-static-untouched PASS "RUBY EXT: STATIC UNTOUCHED")
+nd_add_case(ruby-ext-rejects-missing-target EXPECT_ERROR PASS "not found")
+nd_add_case(ruby-ext-rejects-shared EXPECT_ERROR PASS "must be MODULE")
+nd_add_case(
+  ruby-ext-requires-ruby-target EXPECT_ERROR PASS "Ruby::ruby target not found"
+)
+nd_add_case(ruby-ext-requires-dlext EXPECT_ERROR PASS "Failed to get Ruby")
+
+# ##############################################################################
 # Importing declarations
 #
 # A dependency is declared in a file of its own and provisioned by including it.
