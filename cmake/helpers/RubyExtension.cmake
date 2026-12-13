@@ -13,6 +13,20 @@ include_guard(GLOBAL)
 # Arguments:
 #   <name> - The target of the Ruby extension.
 function(nd_mark_as_ruby_extension target_name)
+  if(NOT TARGET ${target_name})
+    message(
+      FATAL_ERROR
+        "Target ${target_name} not found. Please define it before marking it as a Ruby extension."
+    )
+  endif()
+
+  get_target_property(_type ${target_name} TYPE)
+  if(NOT _type STREQUAL "MODULE_LIBRARY" AND NOT _type STREQUAL
+                                             "STATIC_LIBRARY"
+  )
+    message(FATAL_ERROR "A ruby extension must be MODULE (shared) or STATIC.")
+  endif()
+
   if(NOT TARGET Ruby::ruby)
     message(
       FATAL_ERROR
