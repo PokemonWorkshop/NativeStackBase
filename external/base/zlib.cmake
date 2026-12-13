@@ -37,8 +37,11 @@ elseif(LINUX)
       https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.xz
     SOURCE_HASH
       "SHA256=d7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3"
-    OPTIONS ZLIB_BUILD_TESTING=OFF ZLIB_BUILD_SHARED=${_nd_zlib_shared}
+    OPTIONS ZLIB_BUILD_TESTING=OFF
+            ZLIB_BUILD_SHARED=${_nd_zlib_shared}
             ZLIB_BUILD_STATIC=${_nd_zlib_static}
+            # A static zlib ends up in shared objects, such as Ruby's zlib.so
+            CMAKE_POSITION_INDEPENDENT_CODE=ON
   )
   unset(_nd_zlib_shared)
   unset(_nd_zlib_static)

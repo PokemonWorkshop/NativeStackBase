@@ -27,8 +27,12 @@ elseif(LINUX)
     SOURCE_URL https://github.com/yaml/libyaml/archive/refs/tags/0.2.5.tar.gz
     SOURCE_HASH
       "SHA256=fa240dbf262be053f3898006d502d514936c818e422afdcf33921c63bed9bf2e"
-    OPTIONS BUILD_TESTING=OFF CMAKE_POLICY_VERSION_MINIMUM=3.5
-            INSTALL_CMAKE_DIR=lib/cmake/yaml
+    OPTIONS
+      BUILD_TESTING=OFF
+      CMAKE_POLICY_VERSION_MINIMUM=3.5
+      INSTALL_CMAKE_DIR=lib/cmake/yaml
+      # A static libyaml ends up in shared objects, such as Ruby's psych.so
+      CMAKE_POSITION_INDEPENDENT_CODE=ON
   )
 elseif(SWITCH)
   # The devkitPro portlibs ship no libyaml, and nothing on the Switch uses it yet
