@@ -6,6 +6,11 @@ option(ND_USE_SYSTEM_RUBY
        "Use the Ruby installed on the build machine instead of building one"
        OFF
 )
+if(PROJECT_IS_TOP_LEVEL)
+  option(ND_BUILD_BASE_DEPENDENCIES
+         "Build the base dependencies of NativeStackBase" OFF
+  )
+endif()
 
 # What the caller had, before this file adds to it
 set(_nd_module_path_before ${CMAKE_MODULE_PATH})
@@ -65,4 +70,24 @@ nd_load_override_file()
 if(ND_HELPER_TEST_SUITE)
   enable_testing()
   add_subdirectory(tests)
+endif()
+
+# ##############################################################################
+# Build
+# ##############################################################################
+if(ND_BUILD_BASE_DEPENDENCIES)
+  # Dependency order, a dependency before what imports it
+  nd_import_base_dependency(zlib)
+  nd_import_base_dependency(ogg)
+  nd_import_base_dependency(openssl)
+  nd_import_base_dependency(yaml)
+  nd_import_base_dependency(libffi)
+  nd_import_base_dependency(openal)
+  nd_import_base_dependency(tracy)
+  nd_import_base_dependency(freetype) # zlib
+  nd_import_base_dependency(harfbuzz) # freetype
+  nd_import_base_dependency(flac) # ogg
+  nd_import_base_dependency(vorbis) # ogg
+  nd_import_base_dependency(SFML) # flac, freetype, openal, vorbis
+  nd_import_base_dependency(Ruby) # openssl, zlib, yaml, libffi
 endif()

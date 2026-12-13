@@ -1,5 +1,5 @@
 # Run with cmake -P, by the install step of the Ruby adapter. Copies the shared
-# libraries Ruby's extensions link out of the dependencies prefix and next to
+# libraries libruby and Ruby's extensions link out of the dependencies prefix and next to
 # libruby, where their $ORIGIN RUNPATH finds them. Symlinks are followed to the
 # versioned file, and copied under both names.
 #
@@ -14,4 +14,17 @@ foreach(_name ssl crypto ffi)
     DESTINATION ${DEST}
     FOLLOW_SYMLINK_CHAIN
   )
+endforeach()
+
+# Only present when BUILD_SHARED_LIBS is on: statically, they are linked into
+# libruby and the extensions
+foreach(_name z yaml)
+  file(GLOB _libs ${DEPS}/lib/lib${_name}.so*)
+  if(_libs)
+    file(
+      COPY ${_libs}
+      DESTINATION ${DEST}
+      FOLLOW_SYMLINK_CHAIN
+    )
+  endif()
 endforeach()
