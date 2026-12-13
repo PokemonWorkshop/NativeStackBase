@@ -258,10 +258,10 @@ add_dependencies(Ruby::ruby ruby_ep)
 
 # The variables are the ones CMake's FindRuby sets, which is what a consumer
 # calling find_package(Ruby) reads.
-set(ruby_VERSION ${_ruby_version})
-nd_redirect_find_package(ruby)
+set(Ruby_VERSION ${_ruby_version})
+nd_redirect_find_package(Ruby)
 nd_redirect_find_package_legacy(
-  ruby
+  Ruby
   TARGETS
   Ruby::ruby
   PREFIX
