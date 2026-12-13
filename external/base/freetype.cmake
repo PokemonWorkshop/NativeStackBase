@@ -23,9 +23,9 @@ elseif(LINUX)
     freetype
     MODE source_url
     SOURCE_URL
-      https://download.savannah.gnu.org/releases/freetype/freetype-2.14.3.tar.xz
+      https://github.com/freetype/freetype/archive/refs/tags/VER-2-14-3.zip
     SOURCE_HASH
-      "SHA256=36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba775e785a5f"
+      "SHA256=3f624983444f9e9149707853a792dc5a897f3afc9f23a9b8669c03ac564779d1"
     OPTIONS FT_DISABLE_HARFBUZZ=ON FT_DISABLE_PNG=ON FT_DISABLE_BROTLI=ON
             FT_DISABLE_BZIP2=ON FT_REQUIRE_ZLIB=ON
   )
