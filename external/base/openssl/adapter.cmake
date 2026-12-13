@@ -190,6 +190,12 @@ ExternalProject_Add(
   URL ${_openssl_url}
   URL_HASH ${_openssl_hash}
   DOWNLOAD_EXTRACT_TIMESTAMP FALSE
+  LOG_DOWNLOAD ON
+  LOG_CONFIGURE ON
+  LOG_BUILD ON
+  LOG_UPDATE ON
+  LOG_INSTALL ON
+  LOG_OUTPUT_ON_FAILURE ON
   # Configure writes into the source tree
   BUILD_IN_SOURCE TRUE
   UPDATE_COMMAND ""

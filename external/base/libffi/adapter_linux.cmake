@@ -81,6 +81,12 @@ ExternalProject_Add(
   URL ${_libffi_url}
   URL_HASH ${_libffi_hash}
   DOWNLOAD_EXTRACT_TIMESTAMP FALSE
+  LOG_DOWNLOAD ON
+  LOG_CONFIGURE ON
+  LOG_BUILD ON
+  LOG_UPDATE ON
+  LOG_INSTALL ON
+  LOG_OUTPUT_ON_FAILURE ON
   UPDATE_COMMAND ""
   CONFIGURE_COMMAND
     <SOURCE_DIR>/configure --prefix=${_libffi_stage}
