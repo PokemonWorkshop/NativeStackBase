@@ -8,7 +8,7 @@ the goal of providing a consistent and reliable foundation for building and mana
 It consists of two main parts:
  1. The ***Framework***: a set of CMake helpers to unify and simplify the management of native
  dependencies across different platforms.
- 2. The ***Base Dependencies***: the collection of every native dependency, version pinned, *external* to PokemonWorkshop, providing a
+ 2. The ***Base Dependencies***: the collection of every native dependency, <u>version pinned</u>, *external* to PokemonWorkshop, providing a
  standardized way to include and manage them within the project.
 
 ## Overview
@@ -53,8 +53,6 @@ Which provides you targets to link against:
 target_link_libraries(LiteRGSS PRIVATE LiteCGSS::LiteCGSS_engine Ruby::ruby)
 ```
 
-No `find_package`, no manual INCLUDE and LINK transitivity to handle.
-
 To learn more about how to design a library/project with NativeStackBase, see:
  - How-to declare & import your own dependencies: [docs/declaring_dependencies.md](./docs/declaring_dependencies.md)
  - How to design you project to properly integrate with `NativeStackBase`: [docs/library_design.md](./docs/library_design.md)
@@ -71,7 +69,7 @@ In each base dependency file, for each target system (e.g., Windows, Linux, macO
 6. `cmake_adapter`: A custom CMake adapter script: for dependencies not compatible with CMake or require special
  handling during the build process.
 
-The configuration in `external/base/<dependency>.cmake` is to be considered the **authoritative source** for how the dependency should be obtained and built for each target system.
+The configuration in `external/base/<dependency>.cmake` is to be considered the **<u>authoritative source</u>** for how the dependency should be obtained and built for each target system.
 
 To learn more about how to add a new base dependency, see the [reference documentation](external/base/README.md).
 
@@ -97,12 +95,10 @@ cmake -DND_OVERRIDE_FILE=/absolute/path/to/override.json ..
 To learn more about overriding dependencies, see the [reference documentation](./docs/dependency_override.md).
 
 
-### Shared guidelines
+### CMake guidelines
 Every layer on the NativeStack should use `NativeStackBase` and be wrapped into `NativeStackBuilder`.
 
-See the guidelines on:
- - Modern CMake programming: [docs/modern_cmake.md](./docs/modern_cmake.md)
- - CMake styling: [docs/cmake_styling.md](./docs/cmake_styling.md)
+Before attempting any modification of the CMake code, make sure to read the [cmake guidelines](./docs/cmake_style_guide.md)
 
 ### Testing
 TODO:

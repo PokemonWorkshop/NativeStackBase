@@ -5,15 +5,73 @@ To design a native Ruby extension, you should follow these guidelines: [ruby_ext
 
 To add an external (not part of PokemonWorkshop) library to the NativeStack ecosystem, you should instead follow the guidelines for adding a base dependency: [external/base/README.md](../external/base/README.md).
 
+Finally, make sure you've read the [CMake guidelines](./cmake_style_guide.md)
+
 ## The basics
-TODO
+### Create the target
+Start by listing the source of your library and creating the target
+```cmake
+add_library(MyLibrary
+  ${CMAKE_CURRENT_SOURCE_DIR}/my_lib.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/utils.cpp
+)
+```
+
+Explicit listing is prefered over GLOB rules. Headers should not be included as a source unless exceptions.
+
+### Configure the target
+Then you should configure the properties of your target:
+ - dependencies
+ - include directories
+ - compilation definitions
+ - compiler/linker configuration
+
+#### Linking dependencies
+```cmake
+target_link_libraries(
+  MyLibrary
+  PUBLIC foo    # dependency exposed in headers, need to be PUBLIC
+  PRIVATE bar   # dependency used internally only => PRIVATE
+)
+```
+
+With `foo` and `bar` being modern CMake targets, you automatically have access to their include & linking directories.
+
+#### Include directories
+Tell your code and your dependents where to find your headers
+```cmake
+target_include_directories(MyLibrary PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+  $<INSTALL_INTERFACE:include>
+)
+```
+
+#### Compilation definitions
+```cmake
+if(MY_LIB_USES_XX)
+  # PUBLIC if exposed in headers, PRIVATE otherwise
+  target_compile_definitions(MyLibrary PUBLIC MY_LIB_USES_XX)
+endif()
+```
+
+#### Compiler & linker configuration
+```cmake
+# C++ standard, PUBLIC if exposed in headers
+target_compile_features(MyLibrary PUBLIC cxx_std_17)
+
+# Custom flags
+target_compile_options(
+  MyLibrary
+  PRIVATE -Wall -Wextra -pedantic
+)
+```
 
 ### Add a namespace
-You should publish an alias of your library in a namespace in the build tree, so that exported targets
+You should publish an alias of your library in a namespace in the build tree, so that installed targets
 and build-tree targets are always the same.
 
 ```cmake
-add_library(foo::foo ALIAS foo)
+add_library(MyLibrary::MyLibrary ALIAS MyLibrary)
 ```
 
 The namespaced alias is the name the dependents should use to refer to your library.
