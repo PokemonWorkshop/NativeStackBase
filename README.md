@@ -60,18 +60,14 @@ To learn more about how to design a library/project with NativeStackBase, see:
 ### Base Dependencies
 Base dependencies are listed in the `external/base` folder. One file per dependency.
 
-In each base dependency file, for each target system (e.g., Windows, Linux, macOS), there is a corresponding configuration specifying how we get the dependency. There are six different ways to provide a dependency:
-1. `sysroot`: Prebuilt dependency available on the system or in the toolchain sysroot. (MSYS2, apt, portlibs...)
-2. `git`: A git repository, built from source as part of the build process.
-3. `source_url`: A tarball or archive available at a URL, built from source as part of the build process.
-4. `bin_url`: A prebuilt binary available at an URL.
-5. `bin_path`: A prebuilt binary available at a local path.
-6. `cmake_adapter`: A custom CMake adapter script: for dependencies not compatible with CMake or require special
- handling during the build process.
+In each base dependency file, for each target system (e.g., Windows, Linux, macOS), there is a corresponding configuration specifying how we get the dependency. There are different ways to provide a dependency:
+1. build from source
+2. use a prebuilt binary from your system or toolchain
+3. use a local build (experimental)
 
 The configuration in `external/base/<dependency>.cmake` is to be considered the **<ins>authoritative source</ins>** for how the dependency should be obtained and built for each target system.
 
-To learn more about how to add a new base dependency, see the [external/base/README.md](external/base/README.md).
+To learn more about base dependencies, see [docs/declaring_dependencies.md](./docs/declaring_dependencies.md).
 
 ### Overriding a dependency
 When working with any project, you might need to sometimes override how a specific dependency is provided (a base one or a PokemonWorkshop one).
@@ -92,13 +88,13 @@ The easiest way for a non-CMake develop to override a dependency is to use a JSO
 cmake -DND_OVERRIDE_FILE=/absolute/path/to/override.json ..
 ```
 
-To learn more about overriding dependencies, see the [docs/dependency_override.md](./docs/dependency_override.md).
+To learn more about overriding dependencies, see [docs/dependency_override.md](./docs/dependency_override.md).
 
 
 ### CMake guidelines
 Every layer on the NativeStack should use `NativeStackBase` and be wrapped into `NativeStackBuilder`.
 
-Before attempting any modification of the CMake code, make sure to read the [docs/cmake_style_guide.md](./docs/cmake_style_guide.md)
+Before attempting any modification of the CMake code, make sure to read [docs/cmake_style_guide.md](./docs/cmake_style_guide.md)
 
 ## Testing
 ### Helper testing
