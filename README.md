@@ -8,7 +8,7 @@ the goal of providing a consistent and reliable foundation for building and mana
 It consists of two main parts:
  1. The ***Framework***: a set of CMake helpers to unify and simplify the management of native
  dependencies across different platforms.
- 2. The ***Base Dependencies***: the collection of every native dependency, <u>version pinned</u>, *external* to PokemonWorkshop, providing a
+ 2. The ***Base Dependencies***: the collection of every native dependency, <ins>version pinned</ins>, *external* to PokemonWorkshop, providing a
  standardized way to include and manage them within the project.
 
 ## Overview
@@ -69,7 +69,7 @@ In each base dependency file, for each target system (e.g., Windows, Linux, macO
 6. `cmake_adapter`: A custom CMake adapter script: for dependencies not compatible with CMake or require special
  handling during the build process.
 
-The configuration in `external/base/<dependency>.cmake` is to be considered the **<u>authoritative source</u>** for how the dependency should be obtained and built for each target system.
+The configuration in `external/base/<dependency>.cmake` is to be considered the **<ins>authoritative source</ins>** for how the dependency should be obtained and built for each target system.
 
 To learn more about how to add a new base dependency, see the [external/base/README.md](external/base/README.md).
 
@@ -100,15 +100,15 @@ Every layer on the NativeStack should use `NativeStackBase` and be wrapped into 
 
 Before attempting any modification of the CMake code, make sure to read the [docs/cmake_style_guide.md](./docs/cmake_style_guide.md)
 
-### Testing
-#### Helper testing
+## Testing
+### Helper testing
 The CMake helpers of this repo come with a test suite.
 ```bash
 cmake -B build_tests -DND_HELPER_TEST_SUITE=ON
 ctest --test-dir build_tests --output-on-failure
 ```
 
-#### Base dependency testing
+### Base dependency testing
 To ensure the base dependencies builds correctly:
 ```bash
 cmake -B build_base_deps -DND_BUILD_BASE_DEPENDENCIES=ON
@@ -117,3 +117,10 @@ cmake --build build_base_deps --target all -j$(nproc)
 
 > [!IMPORTANT]
 > This will only build on your current platform and will not cross-compile for other platforms.
+
+## Documentation
+ - Documentation under `docs/` folder is for this repository and consumers of this repository
+ - Documentation for this repository only should be in a `README.md` file in the corresponding folders
+   - `cmake/helpers/README.md`
+   - `external/base/README.md`
+   - ...

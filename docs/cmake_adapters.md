@@ -1,7 +1,7 @@
 # CMake Adapters
 
 An adapter is a CMake script standing in for a base dependency that does not support CMake out of the box. It
-lives beside the declaration that names it, in `external/base/<name>/adapter.cmake`. This include:
+lives beside the declaration that names it. This includes:
 - Projects using `autotools`/`Make`: they should be adapted through the use of ExternalProject
 - Projects using `CMake` but in an incompatible/broken way:
   - Not supporting `FetchContent` / breaking in-tree build
@@ -65,4 +65,4 @@ For your adapter, you might need to redirect `find_package` and its variable. Th
  then the call to `nd_redirect_find_package_legacy` should be done in its dependency module and not in the consuming adapter.
 
 ## Adapters contract
-An adapter's job is to expose the necessarry CMake targets, make sure to always check the exact required name of targets as expected by the consuming project.
+An adapter's job is to expose the necessary CMake targets, make sure to always check the exact required name of targets as expected by the consuming project.

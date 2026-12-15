@@ -1,5 +1,5 @@
 # CMake guidelines
-First things first: <u>yes, CMake is an awful langage</u>. But it has become the standard in the C/C++ world and has evolved significantly over the years. This page documents the modern CMake guidelines to adopt in the project.
+First things first: <ins>yes, CMake is an awful langage</ins>. But it has become the standard in the C/C++ world and has evolved significantly over the years. This page documents the modern CMake guidelines to adopt in the project.
 
 ## Formating
 CMake formating should be done automatically by the use of `cmake-format`. You can install it with `pipx`
@@ -25,7 +25,7 @@ cmake_minimum_required(VERSION 3.28)
 ```
 
 ## Project Scope
-A CMake `project` should be considered independent and movable to another folder without breaking anything. It should not rely on relative upper directories. In most cases you should likely have a single `project` per repository. Indicate language in the project (eg: `project(MY_PROJECT CXX C)`).
+A CMake `project` should be considered independent and movable to another folder without breaking anything. It should not rely on relative upper directories. In most cases you should likely have a single `project` per repository.
 
 ### Project language
 The project should specify the langage used, and also enforce the standard requirements and portability.
@@ -38,7 +38,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 ## Project configuration options
 When possible, configuration variables should be declared using `option(MY_PROJECT_MY_OPTION "My option" ON)`. If not applicable (not ON/OFF), use regular variables. CACHE should be a
  documented exception.
-All options must be declared on the top `CMakeLists.txt` of a project, preferrably just after `project(MY_PROJECT)`
+
+<ins>All options must be declared on the top-level `CMakeLists.txt` of a project</ins>, preferrably just after `project(MY_PROJECT)`
 
 ## CMake variables
 Regular variables should be prefered over ENV and CACHE variables.
@@ -61,7 +62,7 @@ Divide and conquer, a single `CMakeLists.txt` should not define everything.
 ```
 
 ## Properties scope
-Properties should have a target scope. <u>**DO NOT USE**</u> file-scope or global-scope functions/variables such as:
+Properties should have a target scope. <ins>**DO NOT USE**</ins> file-scope or global-scope functions/variables such as:
  - `include_directories`
  - `link_directories`
  - `link_libraries`
