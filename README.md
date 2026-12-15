@@ -36,7 +36,7 @@ include(InstallRuntime)
 nd_make_install_rpath_relocatable()
 ```
 
-To learn more about all the helpers and their usage, see the [reference documentation](./cmake/helpers/README.md).
+To learn more about all the helpers and their usage, see the [cmake/helpers/README.md](./cmake/helpers/README.md).
 
 ### Using the framework
 Once this is done, you can use the provided helpers to declare and import native dependencies.
@@ -71,7 +71,7 @@ In each base dependency file, for each target system (e.g., Windows, Linux, macO
 
 The configuration in `external/base/<dependency>.cmake` is to be considered the **<u>authoritative source</u>** for how the dependency should be obtained and built for each target system.
 
-To learn more about how to add a new base dependency, see the [reference documentation](external/base/README.md).
+To learn more about how to add a new base dependency, see the [external/base/README.md](external/base/README.md).
 
 ### Overriding a dependency
 When working with any project, you might need to sometimes override how a specific dependency is provided (a base one or a PokemonWorkshop one).
@@ -92,13 +92,28 @@ The easiest way for a non-CMake develop to override a dependency is to use a JSO
 cmake -DND_OVERRIDE_FILE=/absolute/path/to/override.json ..
 ```
 
-To learn more about overriding dependencies, see the [reference documentation](./docs/dependency_override.md).
+To learn more about overriding dependencies, see the [docs/dependency_override.md](./docs/dependency_override.md).
 
 
 ### CMake guidelines
 Every layer on the NativeStack should use `NativeStackBase` and be wrapped into `NativeStackBuilder`.
 
-Before attempting any modification of the CMake code, make sure to read the [cmake guidelines](./docs/cmake_style_guide.md)
+Before attempting any modification of the CMake code, make sure to read the [docs/cmake_style_guide.md](./docs/cmake_style_guide.md)
 
 ### Testing
-TODO:
+#### Helper testing
+The CMake helpers of this repo come with a test suite.
+```bash
+cmake -B build_tests -DND_HELPER_TEST_SUITE=ON
+ctest --test-dir build_tests --output-on-failure
+```
+
+#### Base dependency testing
+To ensure the base dependencies builds correctly:
+```bash
+cmake -B build_base_deps -DND_BUILD_BASE_DEPENDENCIES=ON
+cmake --build build_base_deps --target all -j$(nproc)
+```
+
+> [!IMPORTANT]
+> This will only build on your current platform and will not cross-compile for other platforms.
